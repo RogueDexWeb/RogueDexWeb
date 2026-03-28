@@ -51,6 +51,7 @@
                     fixedHeader: {
                         headerOffset: $('#topnavbar').outerHeight(),
                     },
+                    order: [[3, 'asc'], [0, 'asc'], [1, 'asc']],
                     initComplete: function () {
                         this.api()
                             .columns()
@@ -76,7 +77,7 @@
                                     e.stopPropagation();
                                 });
 
-                                $('#fulldextable tfoot tr').appendTo('#fulldextable thead');
+                                $(table + ' tfoot tr').appendTo(table + ' thead');
                             });
                     }
                 });

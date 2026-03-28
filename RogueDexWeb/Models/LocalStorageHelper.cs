@@ -42,6 +42,11 @@ namespace RogueDexWeb.Models
         {
             await _javaScript.InvokeAsync<string>("LocalStorageActions.clearData");
         }
+
+        public async Task<List<string>> GetKeys()
+        {
+            return await _javaScript.InvokeAsync<List<string>>("LocalStorageActions.getKeys");
+        }
     }
 
     public interface ILocalStorageHelper
@@ -50,5 +55,6 @@ namespace RogueDexWeb.Models
         Task<T> GetItem<T>(string key);
         Task RemoveItem(string key);
         Task ClearData();
+        Task<List<string>> GetKeys();
     }
 }
