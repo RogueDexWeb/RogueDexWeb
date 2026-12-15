@@ -50,8 +50,8 @@
                 return;
             }
 
-            var sheetPokemon = await Http.GetFromJsonAsync<List<SheetPokemon>>("data/data.POKEMON.json");
-            if (sheetPokemon is null)
+            var sheetSpecies = await Http.GetFromJsonAsync<List<SheetSpecies>>("data/data.SPECIES.json");
+            if (sheetSpecies is null)
             {
                 ErrorMessage = "Could not load static pokemon data.";
                 return;
@@ -62,22 +62,21 @@
             {
                 var dexData = saveData.DexData[dexNr];
 
-                var sheetData = sheetPokemon.FirstOrDefault(p => p.DexNr == dexNr);
+                var sheetData = sheetSpecies.FirstOrDefault(p => p.DexNr == dexNr);
                 if (sheetData is null)
                 {
                     ErrorMessage = $"Could not find static pokemon data for {dexNr}";
                     return;
                 }
 
-                var starterSheetData = sheetPokemon.FirstOrDefault(p => p.DexNr == sheetData.StarterDexNr);
+                var starterSheetData = sheetSpecies.FirstOrDefault(p => p.DexNr == sheetData.StarterDexNr);
                 if (starterSheetData is null || !saveData.StarterData.TryGetValue(starterSheetData.DexNr, out var starterData))
                 {
                     ErrorMessage = $"Could not find static starter pokemon data for {dexNr}";
                     return;
                 }
 
-                var species = new Species(sheetData, starterSheetData);
-                var fullDexData = new FullDexData(dexData, starterData, species);
+                var fullDexData = new FullDexData(dexData, starterData, sheetData);
                 fullDexList.Add(fullDexData);
             }
 

@@ -1,0 +1,141 @@
+﻿using CsvHelper.Configuration.Attributes;
+
+namespace RogueDexWeb.Models.Sheet
+{
+    public class SheetEncounters
+    {
+        [Ignore]
+        public string Version { get; set; } = "v1.0";
+
+        [Name("Wave")]
+        public int Wave { get; set; }
+
+        [Name("Biome")]
+        public string Biome { get; set; } = string.Empty;
+
+        [Name("Type")]
+        public string EncounterTypeString { get; set; } = string.Empty;
+
+        [Ignore]
+        public EncounterType EncounterType {
+            get
+            {
+                switch (EncounterTypeString)
+                {
+                    case "Wild":
+                        return EncounterType.Wild;
+                    case "Foe":
+                        return EncounterType.Foe;
+                    case "Starter":
+                        return EncounterType.Starter;
+                    default:
+                        throw new NotImplementedException("Invalid EncounterType");
+                }
+            }
+        }
+
+        [Index(0)]
+        public string Lures { get; set; } = string.Empty;
+
+        [Name("Field Position")]
+        public string FieldPosition { get; set; } = string.Empty;
+
+        [Name("Pokemon")]
+        public string PokemonName { get; set; } = string.Empty;
+
+        [Name("Sheet Name")]
+        public string SheetName { get; set; } = string.Empty;
+
+        [Name("Form ID")]
+        public string FormID { get; set; } = string.Empty;
+
+        [Name("Form Name")]
+        public string FormName { get; set; } = string.Empty;
+
+        [Name("Form Index")]
+        public int FormIndex { get; set; }
+
+        [Name("Species ID")]
+        public int SpeciesID { get; set; }
+
+        [Name("ID")]
+        public long PokemonID { get; set; }
+
+        [Name("Stats")]
+        public string StatsString { get; set; } = string.Empty;
+
+        [Ignore]
+        public int[] Stats
+        {
+            get
+            {
+                var split = StatsString.Split(',');
+                var numbers = split.Select(s => int.Parse(s));
+                return numbers.ToArray();
+            }
+        }
+
+        [Name("IVs")]
+        public string IVsString { get; set; } = string.Empty;
+
+        [Ignore]
+        public int[] IVs
+        {
+            get
+            {
+                var split = IVsString.Split(',');
+                var numbers = split.Select(iv => int.Parse(iv));
+                return numbers.ToArray();
+            }
+        }
+
+        [Name("Ability")]
+        public string Ability { get; set; } = string.Empty;
+
+        [Name("Forced Ability")]
+        public string ForcedAbility { get; set; } = string.Empty;
+
+        [Name("AbilityIndex")]
+        public string AbilityIndex { get; set; } = string.Empty;
+
+        [Name("Passive")]
+        public string Passive { get; set; } = string.Empty;
+
+        [Name("Nature")]
+        public string Nature { get; set; } = string.Empty;
+
+        [Name("Gender")]
+        public string Gender { get; set; } = string.Empty;
+
+        [Name("Rarity")]
+        public string Rarity { get; set; } = string.Empty;
+
+        [Name("Types")]
+        public string Types { get; set; } = string.Empty;
+
+        [Name("Moves")]
+        public string Moves { get; set; } = string.Empty;
+
+        [Name("HA at Charm")]
+        public string HAAtCharm { get; set; } = string.Empty;
+
+        [Name("isHA")]
+        public string IsHA { get; set; } = string.Empty;
+
+        [Name("Hidden Ability")]
+        public string HiddenAbility { get; set; } = string.Empty;
+
+        [Name("Shiny Variant")]
+        public string ShinyVariant { get; set; } = string.Empty;
+
+        [Name("ForcedVariant")]
+        public string ForcedVariant { get; set; } = string.Empty;
+    }
+
+    public enum EncounterType
+    {
+        Wild = 0,
+        Foe = 1,
+        Starter = 2,
+    }
+}

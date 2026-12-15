@@ -10,13 +10,18 @@
 <div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="upload" Match="NavLinkMatch.All">
+            <NavLink class="nav-link textnowrap" href="upload" Match="NavLinkMatch.All">
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Upload
             </NavLink>
         </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" style="text-wrap-mode: nowrap" href="FullDexChecklist">
+            <NavLink class="nav-link textnowrap" href="FullDexChecklist">
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Full Dex Checklist
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link textnowrap" href="DailyModeEncounters">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Daily Mode Encounters
             </NavLink>
         </div>
     </nav>
