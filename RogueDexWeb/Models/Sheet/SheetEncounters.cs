@@ -130,6 +130,9 @@ namespace RogueDexWeb.Models.Sheet
 
         [Name("ForcedVariant")]
         public string ForcedVariant { get; set; } = string.Empty;
+
+        [Ignore]
+        public string ShinyAtCharmValue { get; set; } = string.Empty;
     }
 
     public enum EncounterType

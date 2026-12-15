@@ -1,0 +1,149 @@
+﻿@inject HttpClient Http
+@inject IJSRuntime JS
+@inject ILocalStorageHelper LocalStorage
+
+<div class="mb-3">
+    <label style="color:red">@ErrorMessage</label>
+</div>
+
+@if (DailyKeys.Count > 0)
+{
+    <select value="@DateToShow" @onchange="@OnDailyKeysChanged">
+        @foreach (var key in DailyKeys)
+        {
+            <option value="@key">@key.SheetName</option>
+        }
+    </select>
+}
+
+@if (IsLoading)
+{
+    <div class="mb-3">
+        <label style="color:red">Loading...</label>
+    </div>
+}
+
+@if (DailyDataList.Count > 0)
+{
+    <body onbeforeunload="DataTablesRemove('#encounterstable')">
+        <table id="encounterstable" class="display">
+            <thead>
+                <tr>
+                    <th colspan="12" style="text-align: center"></th>
+                    <th colspan="6" style="text-align: center">IVs</th>
+                    <th colspan="5" style="text-align: center"></th>
+                </tr>
+                <tr>
+                    <th style="text-align: center">Wave</th>
+                    <th style="text-align: center">Biome</th>
+                    <th style="text-align: center">Encounter Type</th>
+                    <th style="text-align: center">Lures</th>
+                    <th style="text-align: center">Field Position</th>
+                    <th style="text-align: center">Pokemon</th>
+                    <th style="text-align: center">Form Name</th>
+                    <th style="text-align: center">Ability (Passive)</th>
+                    <th style="text-align: center">Hidden Ability</th>
+                    <th style="text-align: center">HA at Charm</th>
+                    <th style="text-align: center">Shiny at Charm</th>
+                    <th style="text-align: center">Variant</th>
+                    <th style="text-align: center">HP</th>
+                    <th style="text-align: center">Atk</th>
+                    <th style="text-align: center">Def</th>
+                    <th style="text-align: center">SpAtk</th>
+                    <th style="text-align: center">SpDef</th>
+                    <th style="text-align: center">Speed</th>
+                    <th style="text-align: center">Nature</th>
+                    <th style="text-align: center">Gender</th>
+                    <th style="text-align: center">Rarity</th>
+                    <th style="text-align: center">Types</th>
+                    <th style="text-align: center">Moves</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var enc in DailyDataList)
+                {
+                    var abilityPassive = enc.Wave == 10 || enc.Wave == 50 ? $"{enc.Ability} ({enc.Passive})" : enc.Ability;
+                    var variant = string.IsNullOrEmpty(enc.ForcedVariant) ? enc.ShinyVariant : enc.ForcedVariant;
+                    <tr>
+                        <td style="text-align: right">@enc.Wave</td>
+                        <td style="text-align: left">@enc.Biome.FormatText()</td>
+                        <td style="text-align: left">@enc.EncounterType.ToString()</td>
+                        <td style="text-align: center">@enc.Lures</td>
+                        <td style="text-align: left">@enc.FieldPosition.FormatText()</td>
+                        <td style="text-align: left">@enc.PokemonName.FormatText()</td>
+                        <td style="text-align: left">@enc.FormName</td>
+                        <td style="text-align: left">@abilityPassive</td>
+                        <td style="text-align: left">@enc.HiddenAbility</td>
+                        <td style="text-align: center">@enc.HAAtCharm</td>
+                        <td style="text-align: center">@enc.ShinyAtCharmValue</td>
+                        <td style="text-align: center">@variant</td>
+                        <td style="text-align: center">@enc.IVs[0]</td>
+                        <td style="text-align: center">@enc.IVs[1]</td>
+                        <td style="text-align: center">@enc.IVs[2]</td>
+                        <td style="text-align: center">@enc.IVs[3]</td>
+                        <td style="text-align: center">@enc.IVs[4]</td>
+                        <td style="text-align: center">@enc.IVs[5]</td>
+                        <td style="text-align: center">@enc.Nature.FormatText()</td>
+                        <td style="text-align: center">@enc.Gender.FormatText()</td>
+                        <td style="text-align: center">@enc.Rarity.FormatText()</td>
+                        <td style="text-align: left">@enc.Types</td>
+                        <td style="text-align: left">@enc.Moves</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>Wave</th>
+                    <th>Biome</th>
+                    <th>Encounter Type</th>
+                    <th>Lures</th>
+                    <th>Field Position</th>
+                    <th>Pokemon</th>
+                    <th>Form Name</th>
+                    <th>Ability (Passive)</th>
+                    <th>Hidden Ability</th>
+                    <th>HA at Charm</th>
+                    <th>Shiny at Charm</th>
+                    <th>Variant</th>
+                    <th>HP</th>
+                    <th>Atk</th>
+                    <th>Def</th>
+                    <th>SpAtk</th>
+                    <th>SpDef</th>
+                    <th>Speed</th>
+                    <th>Nature</th>
+                    <th>Gender</th>
+                    <th>Rarity</th>
+                    <th>Types</th>
+                    <th>Moves</th>
+                </tr>
+            </tfoot>
+        </table>
+    </body>
+}
+
+@code {
+    [Parameter]
+    public bool IsLoading { get; set; } = true;
+
+    [Parameter]
+    public string ErrorMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public List<SheetEncounters> DailyDataList { get; set; } = new();
+
+    [Parameter]
+    public List<SheetHistoryDates> DailyKeys { get; set; } = new();
+
+    [Parameter]
+    public SheetHistoryDates DateToShow { get; set; } = new();
+
+    [Parameter]
+    public SheetDailyInfo DailyInfo { get; set; } = new();
+
+    [Parameter]
+    public SaveFile SaveData { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<ChangeEventArgs> OnDailyKeysChanged { get; set; }
+}

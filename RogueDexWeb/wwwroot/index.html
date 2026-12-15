@@ -89,6 +89,12 @@
                 $(table).DataTable().destroy();
             });
         }
+
+        function DataTablesInvalidate(table) {
+            $(document).ready(function() {
+                $(table).DataTable().rows().invalidate();
+            });
+        }
     </script>
     <script type="text/javascript">
         (function (l) {

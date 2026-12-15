@@ -1,0 +1,65 @@
+﻿@page "/DailyModeShinies"
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject ILocalStorageHelper LocalStorage
+
+<h3>Daily Mode Shinies</h3>
+
+<DailyModeBasePage IsLoading="@IsLoading"
+                   ErrorMessage="@ErrorMessage"
+                   DailyDataList="@DailyDataList"
+                   DailyKeys="@DailyKeys"
+                   DateToShow="@DateToShow"
+                   DailyInfo="@DailyInfo"
+                   SaveData="@SaveData"
+                   OnDailyKeysChanged="@OnDailyKeysChanged">
+</DailyModeBasePage>
+
+@code {
+    [Parameter]
+    public bool IsLoading { get; set; } = true;
+
+    [Parameter]
+    public string ErrorMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public List<SheetEncounters> DailyDataList { get; set; } = new();
+
+    [Parameter]
+    public List<SheetHistoryDates> DailyKeys { get; set; } = new();
+
+    [Parameter]
+    public SheetHistoryDates DateToShow { get; set; } = new();
+
+    [Parameter]
+    public SheetDailyInfo DailyInfo { get; set; } = new();
+
+    [Parameter]
+    public SaveFile SaveData { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+        (DailyKeys, DateToShow, ErrorMessage) = await Helper.GetDailyKeys(LocalStorage);
+        (DailyInfo, ErrorMessage) = await Helper.GetDailyInfo();
+        (SaveData) = await Helper.GetSaveData(LocalStorage);
+        (DailyDataList, ErrorMessage) = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+        DailyDataList = DailyDataList.Where(d => !string.IsNullOrEmpty(d.ShinyAtCharmValue)).ToList();
+        await JS.InvokeAsync<object>("DataTablesAdd", "#encounterstable");
+        IsLoading = false;
+    }
+
+    private async Task OnDailyKeysChanged(ChangeEventArgs e)
+    {
+        if (e.Value is not null)
+        {
+            IsLoading = true;
+            DateToShow = DailyKeys.First(k => k.SheetName.Equals(e.Value));
+            await LocalStorage.SetItem<SheetHistoryDates>("dailykey", DateToShow);
+            (DailyDataList, ErrorMessage) = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+            DailyDataList = DailyDataList.Where(d => !string.IsNullOrEmpty(d.ShinyAtCharmValue)).ToList();
+            await JS.InvokeAsync<object>("DataTablesInvalidate", "#encounterstable");
+            IsLoading = false;
+        }
+    }
+}
