@@ -10,5 +10,8 @@
     },
     clearData: function () {
         localStorage.clear();
+    },
+    getKeys: function () {
+        return Object.keys(localStorage);
     }
 }
