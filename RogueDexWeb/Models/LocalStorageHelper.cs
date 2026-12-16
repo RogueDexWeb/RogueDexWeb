@@ -20,7 +20,7 @@ namespace RogueDexWeb.Models
             await _javaScript.InvokeAsync<string>("LocalStorageActions.setItem", key, base64);
         }
 
-        public async Task<T> GetItem<T>(string key)
+        public async Task<T?> GetItem<T>(string key)
         {
             var base64 = await _javaScript.InvokeAsync<string>("LocalStorageActions.getItem", key);
             if (string.IsNullOrEmpty(base64))
@@ -52,7 +52,7 @@ namespace RogueDexWeb.Models
     public interface ILocalStorageHelper
     {
         Task SetItem<T>(string key, T value);
-        Task<T> GetItem<T>(string key);
+        Task<T?> GetItem<T>(string key);
         Task RemoveItem(string key);
         Task ClearData();
         Task<List<string>> GetKeys();

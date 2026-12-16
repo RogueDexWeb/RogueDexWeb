@@ -136,13 +136,13 @@
     public List<SheetHistoryDates> DailyKeys { get; set; } = new();
 
     [Parameter]
-    public SheetHistoryDates DateToShow { get; set; } = new();
+    public SheetHistoryDates? DateToShow { get; set; }
 
     [Parameter]
-    public SheetDailyInfo DailyInfo { get; set; } = new();
+    public SheetDailyInfo? DailyInfo { get; set; }
 
     [Parameter]
-    public SaveFile SaveData { get; set; } = new();
+    public SaveFile? SaveData { get; set; }
 
     [Parameter]
     public EventCallback<ChangeEventArgs> OnDailyKeysChanged { get; set; }

@@ -29,22 +29,56 @@
     public List<SheetHistoryDates> DailyKeys { get; set; } = new();
 
     [Parameter]
-    public SheetHistoryDates DateToShow { get; set; } = new();
+    public SheetHistoryDates? DateToShow { get; set; }
 
     [Parameter]
-    public SheetDailyInfo DailyInfo { get; set; } = new();
+    public SheetDailyInfo? DailyInfo { get; set; }
 
     [Parameter]
-    public SaveFile SaveData { get; set; } = new();
+    public SaveFile? SaveData { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         IsLoading = true;
-        (DailyKeys, DateToShow, ErrorMessage) = await Helper.GetDailyKeys(LocalStorage);
-        (DailyInfo, ErrorMessage) = await Helper.GetDailyInfo();
-        (SaveData) = await Helper.GetSaveData(LocalStorage);
-        (DailyDataList, ErrorMessage) = await Helper.GetData(SaveData, DailyInfo, DateToShow);
-        await JS.InvokeAsync<object>("DataTablesAdd", "#encounterstable");
+        try
+        {
+            DailyKeys = await Helper.GetDailyKeys(LocalStorage);
+            var date = await Helper.SelectDailyKey(LocalStorage, DailyKeys);
+            if (date is null)
+            {
+                ErrorMessage = "Could not find any daily dates to show";
+                IsLoading = false;
+                return;
+            }
+
+            DateToShow = date;
+
+            var dailyInfo = await Helper.GetDailyInfo();
+            if (dailyInfo is null)
+            {
+                ErrorMessage = "Could not find any daily information";
+                return;
+            }
+
+            DailyInfo = dailyInfo;
+
+            var saveData = await Helper.GetSaveData(LocalStorage);
+            if (saveData is null)
+            {
+                ErrorMessage = "Could not find any save data, please go to the Upload page first";
+                IsLoading = false;
+                return;
+            }
+
+            DailyDataList = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+
+            await JS.InvokeAsync<object>("DataTablesAdd", "#encounterstable");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
         IsLoading = false;
     }
 
@@ -53,9 +87,12 @@
         if (e.Value is not null)
         {
             IsLoading = true;
+
             DateToShow = DailyKeys.First(k => k.SheetName.Equals(e.Value));
             await LocalStorage.SetItem<SheetHistoryDates>("dailykey", DateToShow);
-            (DailyDataList, ErrorMessage) = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+
+            DailyDataList = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+
             await JS.InvokeAsync<object>("DataTablesInvalidate", "#encounterstable");
             IsLoading = false;
         }

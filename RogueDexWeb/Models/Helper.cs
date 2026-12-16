@@ -53,82 +53,61 @@ namespace RogueDexWeb.Models
             }
         }
 
-        public static async Task<(List<SheetHistoryDates>, SheetHistoryDates, string)> GetDailyKeys(ILocalStorageHelper localStorage)
+        public static async Task<List<SheetHistoryDates>> GetDailyKeys(ILocalStorageHelper localStorage)
         {
-            try
+            var allSheets = await Helper.FetchFromSpreadsheet<SheetHistoryDates>(Constants.HistorySpreadSheetID, Constants.HistoryListSheetGID, Constants.HistoryListSheetRange);
+            var dailyKeys = allSheets.Where(s => !s.SheetName.EndsWith("_trainers")).ToList();
+            return dailyKeys;
+        }
+
+        public static async Task<SheetHistoryDates?> SelectDailyKey(ILocalStorageHelper localStorage, List<SheetHistoryDates> dailyKeys)
+        {
+            var date = await localStorage.GetItem<SheetHistoryDates>("dailykey");
+            if (date is not null)
             {
-                var allSheets = await Helper.FetchFromSpreadsheet<SheetHistoryDates>(Constants.HistorySpreadSheetID, Constants.HistoryListSheetGID, Constants.HistoryListSheetRange);
-                var dailyKeys = allSheets.Where(s => !s.SheetName.EndsWith("_trainers")).ToList();
+                return date;
+            }
 
-                if (dailyKeys is null || dailyKeys.Count == 0)
-                {
-                    return (new(), new(), "Failed to fetch data.");
-                }
-
-                var date = await localStorage.GetItem<SheetHistoryDates>("dailykey");
-                if (date is not null)
-                {
-                    return (dailyKeys, date, string.Empty);
-                }
-
-                var dateToShow = dailyKeys.MaxBy(k => k.SheetName);
+            var dateToShow = dailyKeys.MaxBy(k => k.SheetName);
+            if (dateToShow is not null)
+            {
                 await localStorage.SetItem<SheetHistoryDates>("dailykey", dateToShow);
-                return (dailyKeys, dateToShow, string.Empty);
+                return dateToShow;
             }
-            catch (Exception ex)
-            {
-                return (new(), new(), ex.Message);
-            }
+
+            return null;
         }
 
-        public static async Task<(SheetDailyInfo, string)> GetDailyInfo()
+        public static async Task<SheetDailyInfo?> GetDailyInfo()
         {
-            try
-            {
-                var data = await Helper.FetchFromSpreadsheet<SheetDailyInfo>(Constants.EncountersSpreadSheetID, Constants.EncountersDailyInfoSheetGID, Constants.EncountersDailyInfoSheetRange);
-                var dailyInfo = data.First();
-                return (dailyInfo, string.Empty);
-            }
-            catch (Exception ex)
-            {
-                return (new(), ex.Message);
-            }
+            var data = await Helper.FetchFromSpreadsheet<SheetDailyInfo>(Constants.EncountersSpreadSheetID, Constants.EncountersDailyInfoSheetGID, Constants.EncountersDailyInfoSheetRange);
+            var dailyInfo = data.FirstOrDefault();
+            return dailyInfo;
         }
 
-        public static async Task<SaveFile> GetSaveData(ILocalStorageHelper localStorage)
+        public static async Task<SaveFile?> GetSaveData(ILocalStorageHelper localStorage)
         {
-            return await localStorage.GetItem<SaveFile>("savedata");
+            var saveData = await localStorage.GetItem<SaveFile>("savedata");
+            return saveData;
         }
 
-        public static async Task<(List<SheetEncounters>, string)> GetData(SaveFile saveData, SheetDailyInfo dailyInfo, SheetHistoryDates dateToShow)
+        public static async Task<List<SheetEncounters>> GetData(SaveFile saveData, SheetDailyInfo dailyInfo, SheetHistoryDates dateToShow)
         {
-            try
+            var gid = dateToShow.SheetId;
+            if (gid is null)
             {
-                var gid = dateToShow.SheetId;
-                if (gid is null)
-                {
-                    return (new(), "This date is not available");
-                }
-
-                var range = "A1:AB";
-                var dailyDataList = await Helper.FetchFromSpreadsheet<SheetEncounters>(Constants.HistorySpreadSheetID, gid, range);
-                foreach (var enc in dailyDataList)
-                {
-                    var shinyAtCharm = Helper.ShinyAtCharm(enc.PokemonID, enc.EncounterType, saveData, dailyInfo);
-                    enc.ShinyAtCharmValue = shinyAtCharm.HasValue ? shinyAtCharm.Value.ToString() : "";
-                }
-
-                if (dailyDataList is null || dailyDataList.Count == 0)
-                {
-                    return (new(), "Could not find any encounter data");
-                }
-                
-                return (dailyDataList, string.Empty);
+                throw new ArgumentNullException("dateToShow.SheetId", "Current date to show has no sheet id.");
             }
-            catch (Exception ex)
+
+            var range = "A1:AB";
+            var dailyDataList = await Helper.FetchFromSpreadsheet<SheetEncounters>(Constants.HistorySpreadSheetID, gid, range);
+            foreach (var enc in dailyDataList)
             {
-                return (new(), ex.Message);
+                var shinyAtCharm = Helper.ShinyAtCharm(enc.PokemonID, enc.EncounterType, saveData, dailyInfo);
+                enc.ShinyAtCharmValue = shinyAtCharm.HasValue ? shinyAtCharm.Value.ToString() : "";
             }
+
+            return dailyDataList;
         }
 
         public static int? ShinyAtCharm(long pokemonId, EncounterType encounterType, SaveFile saveData, SheetDailyInfo dailyInfo)
