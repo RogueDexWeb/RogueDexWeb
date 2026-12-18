@@ -25,6 +25,9 @@
 
 @if (DailyDataList.Count > 0)
 {
+    @* <div>
+        Toggle Columns: <a class="toggle-vis" data-column="0">Wave</a>
+    </div> *@
     <body onbeforeunload="DataTablesRemove('#encounterstable')">
         <table id="encounterstable" class="display">
             <thead>
