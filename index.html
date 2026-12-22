@@ -13,7 +13,7 @@
         baseTag.href = (path.indexOf(appRoot) === 0 || path + "/" === appRoot) ? appRoot : "/";
         document.head.appendChild(baseTag);
     </script>
-    <link href="_framework/dotnet.ubyyauuwyi.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-trvxqAUoJsvjdmB+hZiLNFGQncDJ0EfQvSNlyIOSn4k=" />
+    <link href="_framework/dotnet.9xzizmrw8j.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-o640q7NYSHKANPdG2aa2wovSl4w4S+kilM2xUoX06nk=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -22,20 +22,20 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.66stpp682q.js",
-    "./_framework/dotnet.native.js": "./_framework/dotnet.native.gyn70opcq7.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.uyfhwbfd13.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.ubyyauuwyi.js"
+    "./_framework/dotnet.js": "./_framework/dotnet.9xzizmrw8j.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.816pn5h37b.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.66stpp682q.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
     "./_framework/blazor.webassembly.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
-    "./_framework/dotnet.js": "sha256-trvxqAUoJsvjdmB+hZiLNFGQncDJ0EfQvSNlyIOSn4k=",
-    "./_framework/dotnet.native.gyn70opcq7.js": "sha256-CGXO5wJDgp4QyoSfSYv0JaZ1uC6L0dqruBFTPjXyxRc=",
-    "./_framework/dotnet.native.js": "sha256-CGXO5wJDgp4QyoSfSYv0JaZ1uC6L0dqruBFTPjXyxRc=",
-    "./_framework/dotnet.runtime.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
-    "./_framework/dotnet.runtime.uyfhwbfd13.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
-    "./_framework/dotnet.ubyyauuwyi.js": "sha256-trvxqAUoJsvjdmB+hZiLNFGQncDJ0EfQvSNlyIOSn4k="
+    "./_framework/dotnet.9xzizmrw8j.js": "sha256-o640q7NYSHKANPdG2aa2wovSl4w4S+kilM2xUoX06nk=",
+    "./_framework/dotnet.js": "sha256-o640q7NYSHKANPdG2aa2wovSl4w4S+kilM2xUoX06nk=",
+    "./_framework/dotnet.native.816pn5h37b.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
+    "./_framework/dotnet.native.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
+    "./_framework/dotnet.runtime.er77secmon.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
+    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0="
   }
 }</script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -69,7 +69,7 @@
                     fixedHeader: {
                         headerOffset: $('#topnavbar').outerHeight(),
                     },
-                    order: [[3, 'asc'], [0, 'asc'], [1, 'asc']],
+                    order: [[4, 'asc'], [1, 'asc'], [2, 'asc']],
                     initComplete: function () {
                         this.api()
                             .columns()
@@ -110,11 +110,21 @@
 
         function DataTablesInvalidate(table) {
             $(document).ready(function () {
-                // $(table).DataTable().columns().search('');
-                // $(table).DataTable().order([[3, 'asc'], [0, 'asc'], [1, 'asc']]);
                 $(table).DataTable().rows().invalidate().draw();
             });
         }
+
+        // document.querySelectorAll('a.toggle-vis').forEach((el) => {
+        //     el.addEventListener('click', function (e) {
+        //         e.preventDefault();
+
+        //         let columnIdx = e.target.getAttribute('data-column');
+        //         let column = table.column(columnIdx);
+
+        //         Toggle the visibility
+        //         column.visible(!column.visible());
+        //     });
+        // });
     </script>
     <script type="text/javascript">
         (function (l) {
