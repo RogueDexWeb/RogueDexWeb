@@ -67,8 +67,10 @@
                 @foreach (var enc in DailyDataList)
                 {
                     var abilityPassive = enc.Wave == 10 || enc.Wave == 50 ? $"{enc.Ability} ({enc.Passive})" : enc.Ability;
-                    <tr>
-                        <td style="text-align: center">@GetIsUnlock(enc)</td>
+                    var isUnlock = GetIsUnlock(enc);
+                    var unlockStyling = string.IsNullOrEmpty(isUnlock) ? string.Empty : "background-color: darkgreen";
+                    <tr style="@unlockStyling">
+                        <td style="text-align: center">@isUnlock</td>
                         <td style="text-align: right">@enc.Wave</td>
                         <td style="text-align: left">@enc.Biome.FormatText()</td>
                         <td style="text-align: left">@enc.EncounterType.ToString()</td>

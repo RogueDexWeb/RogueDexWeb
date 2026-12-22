@@ -2,6 +2,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    background-color: #555;
+    color: white;
 }
 
 main {
@@ -13,8 +15,9 @@ main {
 }
 
 .top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
+    background-color: #333;
+    color: white;
+    border-bottom: 1px solid #222;
     justify-content: flex-start;
     height: 3.5rem;
     display: flex;
