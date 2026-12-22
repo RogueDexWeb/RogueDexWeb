@@ -133,6 +133,21 @@ namespace RogueDexWeb.Models.Sheet
 
         [Ignore]
         public string ShinyAtCharmValue { get; set; } = string.Empty;
+
+        [Ignore]
+        public VariantTier VariantTier
+        {
+            get
+            {
+                var variant = string.IsNullOrEmpty(this.ForcedVariant) ? this.ShinyVariant : this.ForcedVariant;
+                return (VariantTier)int.Parse(variant);
+            }
+        }
+
+        public override string ToString()
+        {
+            return $"[{this.SpeciesID}] {this.PokemonName} ({this.FormName}) W{this.Wave} {this.Biome.FormatText()} {this.Lures}";
+        }
     }
 
     public enum EncounterType

@@ -12,7 +12,8 @@
                    DateToShow="@DateToShow"
                    DailyInfo="@DailyInfo"
                    SaveData="@SaveData"
-                   OnDailyKeysChanged="@OnDailyKeysChanged">
+                   OnDailyKeysChanged="@OnDailyKeysChanged"
+                   GetIsUnlock="@GetIsUnlock">
 </DailyModeBasePage>
 
 @code {
@@ -67,7 +68,7 @@
             {
                 ErrorMessage = "Could not find any save data, please go to the Upload page first";
                 IsLoading = false;
-                return;                
+                return;
             }
 
             SaveData = saveData;
@@ -75,7 +76,7 @@
             DailyDataList = await Helper.GetData(SaveData, DailyInfo, DateToShow);
             DailyDataList = DailyDataList.Where(d => !string.IsNullOrEmpty(d.ShinyAtCharmValue)).ToList();
 
-            await JS.InvokeAsync<object>("DataTablesAdd", "#encounterstable");        
+            await JS.InvokeAsync<object>("DataTablesAdd", "#encounterstable");
         }
         catch (Exception ex)
         {
@@ -95,14 +96,14 @@
 
                 DateToShow = DailyKeys.First(k => k.SheetName.Equals(e.Value));
                 await LocalStorage.SetItem<SheetHistoryDates>("dailykey", DateToShow);
-            
+
                 if (SaveData is null)
                 {
                     ErrorMessage = "Could not find any save data, please go to the Upload page first";
                     IsLoading = false;
                     return;
                 }
-            
+
                 if (DailyInfo is null)
                 {
                     ErrorMessage = "Could not find any daily information";
@@ -114,11 +115,40 @@
 
                 await JS.InvokeAsync<object>("DataTablesInvalidate", "#encounterstable");
                 IsLoading = false;
-            }        
+            }
         }
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
+        }
+    }
+
+    private string GetIsUnlock(SheetEncounters encounters)
+    {
+        try
+        {
+            var dexAttr = DexAttr.Shiny;
+            switch (encounters.VariantTier)
+            {
+                case VariantTier.Default:
+                    dexAttr = DexAttr.Shiny;
+                    break;
+                case VariantTier.Rare:
+                    dexAttr = DexAttr.Variant2;
+                    break;
+                case VariantTier.Epic:
+                    dexAttr = DexAttr.Variant3;
+                    break;
+            }
+
+            var hasShiny = SaveData?.DexData[encounters.SpeciesID].CaughtAttr.HasFlag(dexAttr) ?? false;
+            return hasShiny ? string.Empty : "NEW";
+
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            return string.Empty;
         }
     }
 }

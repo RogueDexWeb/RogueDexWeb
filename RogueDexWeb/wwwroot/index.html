@@ -51,7 +51,7 @@
                     fixedHeader: {
                         headerOffset: $('#topnavbar').outerHeight(),
                     },
-                    order: [[3, 'asc'], [0, 'asc'], [1, 'asc']],
+                    order: [[4, 'asc'], [1, 'asc'], [2, 'asc']],
                     initComplete: function () {
                         this.api()
                             .columns()
@@ -92,8 +92,6 @@
 
         function DataTablesInvalidate(table) {
             $(document).ready(function () {
-                // $(table).DataTable().columns().search('');
-                // $(table).DataTable().order([[3, 'asc'], [0, 'asc'], [1, 'asc']]);
                 $(table).DataTable().rows().invalidate().draw();
             });
         }

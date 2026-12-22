@@ -124,7 +124,7 @@ namespace RogueDexWeb.Models
             switch (encounterType)
             {
                 case EncounterType.Foe:
-                    baseShinyThreshold *= dailyInfo.IsEvent ? 2 : 1;
+                    // Trainers only have their special april fools chance or otherwise ignore wild shiny event or charms
                     if (shinyValue < baseShinyThreshold)
                     {
                         return dailyInfo.ShinyCharms;
@@ -132,6 +132,8 @@ namespace RogueDexWeb.Models
 
                     return null;
                 case EncounterType.Wild:
+                    // Check for active event and calculate charms
+                    baseShinyThreshold *= dailyInfo.IsEvent ? 2 : 1;
                     for (int i = dailyInfo.ShinyCharms; i < 5; i++)
                     {
                         var threshold = baseShinyThreshold * Math.Pow(2, (1 + i));
@@ -143,6 +145,8 @@ namespace RogueDexWeb.Models
 
                     return null;
                 case EncounterType.Starter:
+                    // Check for active event, but no charms found as they are added after the starters are determined
+                    baseShinyThreshold *= dailyInfo.IsEvent ? 2 : 1;
                     if (shinyValue < baseShinyThreshold)
                     {
                         return 0;

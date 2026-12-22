@@ -32,11 +32,12 @@
         <table id="encounterstable" class="display">
             <thead>
                 <tr>
-                    <th colspan="12" style="text-align: center"></th>
+                    <th colspan="13" style="text-align: center"></th>
                     <th colspan="6" style="text-align: center">IVs</th>
                     <th colspan="5" style="text-align: center"></th>
                 </tr>
                 <tr>
+                    <th style="text-align: center">IsUnlock?</th>
                     <th style="text-align: center">Wave</th>
                     <th style="text-align: center">Biome</th>
                     <th style="text-align: center">Encounter Type</th>
@@ -66,20 +67,20 @@
                 @foreach (var enc in DailyDataList)
                 {
                     var abilityPassive = enc.Wave == 10 || enc.Wave == 50 ? $"{enc.Ability} ({enc.Passive})" : enc.Ability;
-                    var variant = string.IsNullOrEmpty(enc.ForcedVariant) ? enc.ShinyVariant : enc.ForcedVariant;
                     <tr>
+                        <td style="text-align: center">@GetIsUnlock(enc)</td>
                         <td style="text-align: right">@enc.Wave</td>
                         <td style="text-align: left">@enc.Biome.FormatText()</td>
                         <td style="text-align: left">@enc.EncounterType.ToString()</td>
                         <td style="text-align: center">@enc.Lures</td>
-                        <td style="text-align: left">@enc.FieldPosition.FormatText()</td>
+                        <td style="text-align: center">@enc.FieldPosition.FormatText()</td>
                         <td style="text-align: left">@enc.PokemonName.FormatText()</td>
                         <td style="text-align: left">@enc.FormName</td>
                         <td style="text-align: left">@abilityPassive</td>
                         <td style="text-align: left">@enc.HiddenAbility</td>
                         <td style="text-align: center">@enc.HAAtCharm</td>
                         <td style="text-align: center">@enc.ShinyAtCharmValue</td>
-                        <td style="text-align: center">@variant</td>
+                        <td style="text-align: center">@enc.VariantTier.ToString()</td>
                         <td style="text-align: center">@enc.IVs[0]</td>
                         <td style="text-align: center">@enc.IVs[1]</td>
                         <td style="text-align: center">@enc.IVs[2]</td>
@@ -96,6 +97,7 @@
             </tbody>
             <tfoot>
                 <tr>
+                    <th>IsUnlock?</th>
                     <th>Wave</th>
                     <th>Biome</th>
                     <th>Encounter Type</th>
@@ -149,4 +151,7 @@
 
     [Parameter]
     public EventCallback<ChangeEventArgs> OnDailyKeysChanged { get; set; }
+
+    [Parameter]
+    public Func<SheetEncounters, string> GetIsUnlock { get; set; }
 }

@@ -97,4 +97,17 @@
             IsLoading = false;
         }
     }
+
+    private string GetIsUnlock(SheetEncounters encounters)
+    {
+        try
+        {
+            return string.Empty;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            return string.Empty;
+        }
+    }
 }

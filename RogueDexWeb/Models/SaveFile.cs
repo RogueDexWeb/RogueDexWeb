@@ -375,7 +375,7 @@ namespace RogueDexWeb.Models
 
     public enum VariantTier
     {
-        Standard = 0,
+        Default = 0,
         Rare = 1,
         Epic = 2,
     }

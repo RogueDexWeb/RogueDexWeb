@@ -80,8 +80,6 @@
                 fullDexList.Add(fullDexData);
             }
 
-            saveData.DexData = new();
-            saveData.StarterData = new();
             await LocalStorage.SetItem<SaveFile>("savedata", saveData);
             await LocalStorage.SetItem<List<FullDexData>>("fulldexdata", fullDexList);
 
