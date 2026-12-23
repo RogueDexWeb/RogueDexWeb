@@ -43,7 +43,7 @@
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
     <script src="LocalStorage.js"></script>
     <script>
-        function DataTablesAdd(table) {
+        function DataTablesAdd(table, orderList) {
             if ($.fn.DataTable.isDataTable(table)) {
                 $(table).DataTable().destroy();
             }
@@ -54,7 +54,7 @@
                 fixedHeader: {
                     headerOffset: $('#topnavbar').outerHeight(),
                 },
-                order: [[4, 'asc'], [1, 'asc'], [2, 'asc']],
+                order: orderList,
                 initComplete: function () {
                     // Only move tfoot if it hasn't been moved already
                     if ($(table + ' thead tr.filter-row').length === 0) {

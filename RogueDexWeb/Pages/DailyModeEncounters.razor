@@ -48,7 +48,13 @@
         if (firstRender || _shouldRenderTable)
         {
             _shouldRenderTable = false;
-            await JS.InvokeVoidAsync("DataTablesAdd", "#encounterstable");
+            var order = new object[][]
+            {
+                new object[] { 4, "asc" },
+                new object[] { 1, "asc" },
+                new object[] { 2, "asc" }
+            };
+            await JS.InvokeVoidAsync("DataTablesAdd", ["#encounterstable", order]);
         }
     }
 

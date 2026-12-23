@@ -4,150 +4,152 @@
 
 <h3>Full Dex Checklist</h3>
 
-<div class="mb-3">
-    <label style="color:red">@ErrorMessage</label>
-</div>
-
-@if (IsLoading)
-{
+<div @key="@_tableRenderKey">
     <div class="mb-3">
-        <label style="color:red">Loading...</label>
+        <label style="color:red">@ErrorMessage</label>
     </div>
-}
 
-@if (FullDexDataList.Count > 0)
-{
-    <body onbeforeunload="DataTablesRemove('#fulldextable')">
-        <table id="fulldextable" class="display">
-            <thead>
-                <tr>
-                    <th colspan="3" style="text-align: center"></th>
-                    <th colspan="2" style="text-align: center">Fought Data</th>
-                    <th colspan="7" style="text-align: center">Caught Data</th>
-                    <th colspan="6" style="text-align: center">IVs</th>
-                    <th colspan="4" style="text-align: center">Egg Moves</th>
-                    <th colspan="5" style="text-align: center">Unlocks</th>
-                    <th colspan="4" style="text-align: center">Stats</th>
-                </tr>
-                <tr>
-                    <th style="text-align: center">Dex#</th>
-                    <th style="text-align: center">Pokemon</th>
-                    <th style="text-align: center">Starter Cost</th>
-                    <th style="text-align: center">Fought Flag</th>
-                    <th style="text-align: center">Fought Count</th>
-                    <th style="text-align: center">Caught Flag</th>
-                    <th style="text-align: center">Caught Count</th>
-                    <th style="text-align: center">Caught Male</th>
-                    <th style="text-align: center">Caught Female</th>
-                    <th style="text-align: center">Caught Shiny</th>
-                    <th style="text-align: center">Caught Shiny Rare</th>
-                    <th style="text-align: center">Caught Shiny Epic</th>
-                    <th style="text-align: center">HP</th>
-                    <th style="text-align: center">Atk</th>
-                    <th style="text-align: center">Def</th>
-                    <th style="text-align: center">SpAtk</th>
-                    <th style="text-align: center">SpDef</th>
-                    <th style="text-align: center">Speed</th>
-                    <th style="text-align: center">Egg Move 1</th>
-                    <th style="text-align: center">Egg Move 2</th>
-                    <th style="text-align: center">Egg Move 3</th>
-                    <th style="text-align: center">Egg Move 4</th>
-                    <th style="text-align: center">Ability 1</th>
-                    <th style="text-align: center">Ability 2</th>
-                    <th style="text-align: center">Hidden Ability</th>
-                    <th style="text-align: center">Passive</th>
-                    <th style="text-align: center">Reductions</th>
-                    <th style="text-align: center">Candy</th>
-                    <th style="text-align: center">Friendship</th>
-                    <th style="text-align: center">Hatched</th>
-                    <th style="text-align: center">Classic Wins</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var dex in FullDexDataList)
-                {
-                    var foughtFlag = dex.SeenCount > 0;
-                    var caughtFlag = dex.CaughtAttr > 0;
-                    var male = dex.Species.Male ? dex.CaughtAttr.HasFlag(DexAttr.Male).ToString() : string.Empty;
-                    var female = dex.Species.Female ? dex.CaughtAttr.HasFlag(DexAttr.Female).ToString() : string.Empty;
-                    var variant2 = dex.Species.HasVariants ? dex.CaughtAttr.HasFlag(DexAttr.Variant2).ToString() : string.Empty;
-                    var variant3 = dex.Species.HasVariants ? dex.CaughtAttr.HasFlag(DexAttr.Variant3).ToString() : string.Empty;
-                    var ability2 = dex.Species.Ability2 != "NONE" ? dex.AbilityAttr.HasFlag(AbilityAttr.Second).ToString() : string.Empty;
-                    var hiddenAbility = dex.Species.HiddenAbility != "NONE" ? dex.AbilityAttr.HasFlag(AbilityAttr.Hidden).ToString() : string.Empty;
+    @if (IsLoading)
+    {
+        <div class="mb-3">
+            <label style="color:red">Loading...</label>
+        </div>
+    }
 
+    @if (FullDexDataList.Count > 0)
+    {
+        <body onbeforeunload="DataTablesRemove('#fulldextable')">
+            <table id="fulldextable" class="display">
+                <thead>
                     <tr>
-                        <td style="text-align: right">@dex.DexNr</td>
-                        <td style="text-align: left">@dex.Species.CleanName</td>
-                        <td style="text-align: center">@dex.Species.StarterCost</td>
-                        <td style="text-align: center">@foughtFlag</td>
-                        <td style="text-align: center">@dex.SeenCount</td>
-                        <td style="text-align: center">@caughtFlag</td>
-                        <td style="text-align: center">@dex.CaughtCount</td>
-                        <td style="text-align: center">@male</td>
-                        <td style="text-align: center">@female</td>
-                        <td style="text-align: center">@dex.CaughtAttr.HasFlag(DexAttr.Shiny)</td>
-                        <td style="text-align: center">@variant2</td>
-                        <td style="text-align: center">@variant3</td>
-                        <td style="text-align: center">@dex.IVs[0]</td>
-                        <td style="text-align: center">@dex.IVs[1]</td>
-                        <td style="text-align: center">@dex.IVs[2]</td>
-                        <td style="text-align: center">@dex.IVs[3]</td>
-                        <td style="text-align: center">@dex.IVs[4]</td>
-                        <td style="text-align: center">@dex.IVs[5]</td>
-                        <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.First)</td>
-                        <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.Second)</td>
-                        <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.Third)</td>
-                        <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.Rare)</td>
-                        <td style="text-align: center">@dex.AbilityAttr.HasFlag(AbilityAttr.First)</td>
-                        <td style="text-align: center">@ability2</td>
-                        <td style="text-align: center">@hiddenAbility</td>
-                        <td style="text-align: center">@dex.PassiveAttr.HasFlag(PassiveAttr.Unlocked)</td>
-                        <td style="text-align: center">@dex.ValueReduction</td>
-                        <td style="text-align: center">@dex.CandyCount</td>
-                        <td style="text-align: center">@dex.Friendship</td>
-                        <td style="text-align: center">@dex.HatchedCount</td>
-                        <td style="text-align: center">@dex.ClassicWins</td>
+                        <th colspan="3" style="text-align: center"></th>
+                        <th colspan="2" style="text-align: center">Fought Data</th>
+                        <th colspan="7" style="text-align: center">Caught Data</th>
+                        <th colspan="6" style="text-align: center">IVs</th>
+                        <th colspan="4" style="text-align: center">Egg Moves</th>
+                        <th colspan="5" style="text-align: center">Unlocks</th>
+                        <th colspan="4" style="text-align: center">Stats</th>
                     </tr>
-                }
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th>Dex#</th>
-                    <th>Pokemon</th>
-                    <th>Starter Cost</th>
-                    <th>Fought Flag</th>
-                    <th>Fought Count</th>
-                    <th>Caught Flag</th>
-                    <th>Caught Count</th>
-                    <th>Caught Male</th>
-                    <th>Caught Female</th>
-                    <th>Caught Shiny</th>
-                    <th>Caught Shiny Rare</th>
-                    <th>Caught Shiny Epic</th>
-                    <th>HP</th>
-                    <th>Atk</th>
-                    <th>Def</th>
-                    <th>SpAtk</th>
-                    <th>SpDef</th>
-                    <th>Speed</th>
-                    <th>Egg Move 1</th>
-                    <th>Egg Move 2</th>
-                    <th>Egg Move 3</th>
-                    <th>Egg Move 4</th>
-                    <th>Ability 1</th>
-                    <th>Ability 2</th>
-                    <th>Hidden Ability</th>
-                    <th>Passive</th>
-                    <th>Reductions</th>
-                    <th>Candy</th>
-                    <th>Friendship</th>
-                    <th>Hatched</th>
-                    <th>Classic Wins</th>
-                </tr>
-            </tfoot>
-        </table>
-    </body>
-}
+                    <tr>
+                        <th style="text-align: center">Dex#</th>
+                        <th style="text-align: center">Pokemon</th>
+                        <th style="text-align: center">Starter Cost</th>
+                        <th style="text-align: center">Fought Flag</th>
+                        <th style="text-align: center">Fought Count</th>
+                        <th style="text-align: center">Caught Flag</th>
+                        <th style="text-align: center">Caught Count</th>
+                        <th style="text-align: center">Caught Male</th>
+                        <th style="text-align: center">Caught Female</th>
+                        <th style="text-align: center">Caught Shiny</th>
+                        <th style="text-align: center">Caught Shiny Rare</th>
+                        <th style="text-align: center">Caught Shiny Epic</th>
+                        <th style="text-align: center">HP</th>
+                        <th style="text-align: center">Atk</th>
+                        <th style="text-align: center">Def</th>
+                        <th style="text-align: center">SpAtk</th>
+                        <th style="text-align: center">SpDef</th>
+                        <th style="text-align: center">Speed</th>
+                        <th style="text-align: center">Egg Move 1</th>
+                        <th style="text-align: center">Egg Move 2</th>
+                        <th style="text-align: center">Egg Move 3</th>
+                        <th style="text-align: center">Egg Move 4</th>
+                        <th style="text-align: center">Ability 1</th>
+                        <th style="text-align: center">Ability 2</th>
+                        <th style="text-align: center">Hidden Ability</th>
+                        <th style="text-align: center">Passive</th>
+                        <th style="text-align: center">Reductions</th>
+                        <th style="text-align: center">Candy</th>
+                        <th style="text-align: center">Friendship</th>
+                        <th style="text-align: center">Hatched</th>
+                        <th style="text-align: center">Classic Wins</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var dex in FullDexDataList)
+                    {
+                        var foughtFlag = dex.SeenCount > 0;
+                        var caughtFlag = dex.CaughtAttr > 0;
+                        var male = dex.Species.Male ? dex.CaughtAttr.HasFlag(DexAttr.Male).ToString() : string.Empty;
+                        var female = dex.Species.Female ? dex.CaughtAttr.HasFlag(DexAttr.Female).ToString() : string.Empty;
+                        var variant2 = dex.Species.HasVariants ? dex.CaughtAttr.HasFlag(DexAttr.Variant2).ToString() : string.Empty;
+                        var variant3 = dex.Species.HasVariants ? dex.CaughtAttr.HasFlag(DexAttr.Variant3).ToString() : string.Empty;
+                        var ability2 = dex.Species.Ability2 != "NONE" ? dex.AbilityAttr.HasFlag(AbilityAttr.Second).ToString() : string.Empty;
+                        var hiddenAbility = dex.Species.HiddenAbility != "NONE" ? dex.AbilityAttr.HasFlag(AbilityAttr.Hidden).ToString() : string.Empty;
+
+                        <tr>
+                            <td style="text-align: right">@dex.DexNr</td>
+                            <td style="text-align: left">@dex.Species.CleanName</td>
+                            <td style="text-align: center">@dex.Species.StarterCost</td>
+                            <td style="text-align: center">@foughtFlag</td>
+                            <td style="text-align: center">@dex.SeenCount</td>
+                            <td style="text-align: center">@caughtFlag</td>
+                            <td style="text-align: center">@dex.CaughtCount</td>
+                            <td style="text-align: center">@male</td>
+                            <td style="text-align: center">@female</td>
+                            <td style="text-align: center">@dex.CaughtAttr.HasFlag(DexAttr.Shiny)</td>
+                            <td style="text-align: center">@variant2</td>
+                            <td style="text-align: center">@variant3</td>
+                            <td style="text-align: center">@dex.IVs[0]</td>
+                            <td style="text-align: center">@dex.IVs[1]</td>
+                            <td style="text-align: center">@dex.IVs[2]</td>
+                            <td style="text-align: center">@dex.IVs[3]</td>
+                            <td style="text-align: center">@dex.IVs[4]</td>
+                            <td style="text-align: center">@dex.IVs[5]</td>
+                            <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.First)</td>
+                            <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.Second)</td>
+                            <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.Third)</td>
+                            <td style="text-align: center">@dex.EggMoves.HasFlag(EggMoveAttr.Rare)</td>
+                            <td style="text-align: center">@dex.AbilityAttr.HasFlag(AbilityAttr.First)</td>
+                            <td style="text-align: center">@ability2</td>
+                            <td style="text-align: center">@hiddenAbility</td>
+                            <td style="text-align: center">@dex.PassiveAttr.HasFlag(PassiveAttr.Unlocked)</td>
+                            <td style="text-align: center">@dex.ValueReduction</td>
+                            <td style="text-align: center">@dex.CandyCount</td>
+                            <td style="text-align: center">@dex.Friendship</td>
+                            <td style="text-align: center">@dex.HatchedCount</td>
+                            <td style="text-align: center">@dex.ClassicWins</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Dex#</th>
+                        <th>Pokemon</th>
+                        <th>Starter Cost</th>
+                        <th>Fought Flag</th>
+                        <th>Fought Count</th>
+                        <th>Caught Flag</th>
+                        <th>Caught Count</th>
+                        <th>Caught Male</th>
+                        <th>Caught Female</th>
+                        <th>Caught Shiny</th>
+                        <th>Caught Shiny Rare</th>
+                        <th>Caught Shiny Epic</th>
+                        <th>HP</th>
+                        <th>Atk</th>
+                        <th>Def</th>
+                        <th>SpAtk</th>
+                        <th>SpDef</th>
+                        <th>Speed</th>
+                        <th>Egg Move 1</th>
+                        <th>Egg Move 2</th>
+                        <th>Egg Move 3</th>
+                        <th>Egg Move 4</th>
+                        <th>Ability 1</th>
+                        <th>Ability 2</th>
+                        <th>Hidden Ability</th>
+                        <th>Passive</th>
+                        <th>Reductions</th>
+                        <th>Candy</th>
+                        <th>Friendship</th>
+                        <th>Hatched</th>
+                        <th>Classic Wins</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </body>
+    }
+</div>
 
 @code {
     [Parameter]
@@ -159,12 +161,44 @@
     [Parameter]
     public List<FullDexData> FullDexDataList { get; set; } = new();
 
+    private Guid _tableRenderKey = Guid.NewGuid();
+    private bool _shouldRenderTable = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _shouldRenderTable)
+        {
+            _shouldRenderTable = false;
+            var order = new object[][]
+            {
+                new object[] { 0, "asc" }
+            };
+            await JS.InvokeVoidAsync("DataTablesAdd", ["#fulldextable", order]);
+        }
+    }
+
     protected override async Task OnInitializedAsync()
     {
         IsLoading = true;
         await GetFullDexData();
-        await JS.InvokeAsync<object>("DataTablesAdd", "#fulldextable");
         IsLoading = false;
+    }
+
+    /// <summary>
+    /// Cleanly destroys the DataTable and forces a key, data and status change that will in turn create a fresh table
+    /// </summary>
+    /// <remarks>
+    /// This is necessary because the footer -> filter modify breaks blazors DOM refresh cycle and throws errors
+    /// </remarks>
+    private async Task UpdateDataAsync(List<FullDexData> newData)
+    {
+        await JS.InvokeVoidAsync("DataTablesRemove", "#fulldextable");
+
+        FullDexDataList = newData;
+        _tableRenderKey = Guid.NewGuid();
+        _shouldRenderTable = true;
+
+        StateHasChanged();
     }
 
     public async Task GetFullDexData()
@@ -177,8 +211,8 @@
                 ErrorMessage = "No data found, please upload your Save File on the Home page.";
                 return;
             }
-
-            FullDexDataList = fullDexDataList;
+            
+            await UpdateDataAsync(fullDexDataList);
         }
         catch (Exception ex)
         {
