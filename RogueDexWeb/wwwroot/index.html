@@ -44,56 +44,57 @@
     <script src="LocalStorage.js"></script>
     <script>
         function DataTablesAdd(table) {
-            $(document).ready(function () {
-                $(table).DataTable({
-                    paging: false,
-                    dom: 'lrt',
-                    fixedHeader: {
-                        headerOffset: $('#topnavbar').outerHeight(),
-                    },
-                    order: [[4, 'asc'], [1, 'asc'], [2, 'asc']],
-                    initComplete: function () {
-                        this.api()
-                            .columns()
-                            .every(function () {
-                                let column = this;
-                                let title = column.footer().textContent;
+            if ($.fn.DataTable.isDataTable(table)) {
+                $(table).DataTable().destroy();
+            }
 
-                                // Create input element
-                                let input = document.createElement('input');
-                                input.style.width = "100%";
-                                input.style.minWidth = "30px";
-                                input.placeholder = title;
-                                column.footer().replaceChildren(input);
-
-                                // Event listener for user input
-                                input.addEventListener('keyup', () => {
-                                    if (column.search() !== this.value) {
-                                        column.search(input.value).draw();
-                                    }
-                                });
-
-                                input.addEventListener('click', (e) => {
-                                    e.stopPropagation();
-                                });
-
-                                $(table + ' tfoot tr').appendTo(table + ' thead');
-                            });
+            $(table).DataTable({
+                paging: false,
+                dom: 'lrt',
+                fixedHeader: {
+                    headerOffset: $('#topnavbar').outerHeight(),
+                },
+                order: [[4, 'asc'], [1, 'asc'], [2, 'asc']],
+                initComplete: function () {
+                    // Only move tfoot if it hasn't been moved already
+                    if ($(table + ' thead tr.filter-row').length === 0) {
+                        $(table + ' tfoot tr').addClass('filter-row').appendTo(table + ' thead');
                     }
-                });
+
+                    this.api()
+                        .columns()
+                        .every(function () {
+                            let column = this;
+                            // Target the input if already created, or create a new one
+                            let headerCell = $(table + ' thead tr.filter-row th').eq(column.index());
+                            let title = headerCell.text();
+
+                            let input = document.createElement('input');
+                            input.style.width = "100%";
+                            input.style.minWidth = "30px";
+                            input.placeholder = title;
+                            headerCell.empty().append(input);
+
+                            input.addEventListener('keyup', () => {
+                                if (column.search() !== input.value) {
+                                    column.search(input.value).draw();
+                                }
+                            });
+
+                            input.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                            });
+                        });
+                }
             });
         }
 
         function DataTablesRemove(table) {
-            $(document).ready(function () {
+            if ($.fn.DataTable.isDataTable(table)) {
+                // Move the filter row back to tfoot so Blazor's DOM structure matches its RenderTree
+                $(table + ' thead tr.filter-row').removeClass('filter-row').appendTo(table + ' tfoot');
                 $(table).DataTable().destroy();
-            });
-        }
-
-        function DataTablesInvalidate(table) {
-            $(document).ready(function () {
-                $(table).DataTable().rows().invalidate().draw();
-            });
+            }
         }
 
         // document.querySelectorAll('a.toggle-vis').forEach((el) => {

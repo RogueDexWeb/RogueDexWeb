@@ -5,15 +5,18 @@
 
 <h3>Daily Mode Encounters</h3>
 
-<DailyModeBasePage IsLoading="@IsLoading"
-                   ErrorMessage="@ErrorMessage"
-                   DailyDataList="@DailyDataList"
-                   DailyKeys="@DailyKeys"
-                   DateToShow="@DateToShow"
-                   DailyInfo="@DailyInfo"
-                   SaveData="@SaveData"
-                   OnDailyKeysChanged="@OnDailyKeysChanged">
-</DailyModeBasePage>
+<div @key="@_tableRenderKey">
+    <DailyModeBasePage IsLoading="@IsLoading"
+                       ErrorMessage="@ErrorMessage"
+                       DailyDataList="@DailyDataList"
+                       DailyKeys="@DailyKeys"
+                       DateToShow="@DateToShow"
+                       DailyInfo="@DailyInfo"
+                       SaveData="@SaveData"
+                       OnDailyKeysChanged="@OnDailyKeysChanged"
+                       GetIsUnlock="@GetIsUnlock">
+    </DailyModeBasePage>
+</div>
 
 @code {
     [Parameter]
@@ -36,6 +39,18 @@
 
     [Parameter]
     public SaveFile? SaveData { get; set; }
+
+    private Guid _tableRenderKey = Guid.NewGuid();
+    private bool _shouldRenderTable = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _shouldRenderTable)
+        {
+            _shouldRenderTable = false;
+            await JS.InvokeVoidAsync("DataTablesAdd", "#encounterstable");
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -70,9 +85,10 @@
                 return;
             }
 
-            DailyDataList = await Helper.GetData(SaveData, DailyInfo, DateToShow);
-
-            await JS.InvokeAsync<object>("DataTablesAdd", "#encounterstable");
+            SaveData = saveData;
+            
+            var newData = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+            await UpdateDataAsync(newData);
         }
         catch (Exception ex)
         {
@@ -82,20 +98,56 @@
         IsLoading = false;
     }
 
+    /// <summary>
+    /// Cleanly destroys the DataTable and forces a key, data and status change that will in turn create a fresh table
+    /// </summary>
+    /// <remarks>
+    /// This is necessary because the footer -> filter modify breaks blazors DOM refresh cycle and throws errors
+    /// </remarks>
+    private async Task UpdateDataAsync(List<SheetEncounters> newData)
+    {
+        await JS.InvokeVoidAsync("DataTablesRemove", "#encounterstable");
+
+        DailyDataList = newData;
+        _tableRenderKey = Guid.NewGuid();
+        _shouldRenderTable = true;
+
+        StateHasChanged();
+    }
+
     private async Task OnDailyKeysChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        IsLoading = true;
+        try
         {
-            IsLoading = true;
+            if (e.Value is not null)
+            {
+                DateToShow = DailyKeys.First(k => k.SheetName.Equals(e.Value));
+                await LocalStorage.SetItem<SheetHistoryDates>("dailykey", DateToShow);
 
-            DateToShow = DailyKeys.First(k => k.SheetName.Equals(e.Value));
-            await LocalStorage.SetItem<SheetHistoryDates>("dailykey", DateToShow);
+                if (SaveData is null)
+                {
+                    ErrorMessage = "Could not find any save data, please go to the Upload page first";
+                    IsLoading = false;
+                    return;
+                }
 
-            DailyDataList = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+                if (DailyInfo is null)
+                {
+                    ErrorMessage = "Could not find any daily information";
+                    return;
+                }
 
-            await JS.InvokeAsync<object>("DataTablesInvalidate", "#encounterstable");
-            IsLoading = false;
+                var newData = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+                await UpdateDataAsync(newData);
+            }
         }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        IsLoading = false;
     }
 
     private string GetIsUnlock(SheetEncounters encounters)
