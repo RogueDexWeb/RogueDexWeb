@@ -158,7 +158,7 @@ namespace RogueDexWeb.Models.Sheet
         public string GrowthRate { get; set; } = string.Empty;
 
         [JsonPropertyName("MALE%")]
-        public string MaleChanceString { get; set; }
+        public string MaleChanceString { get; set; } = string.Empty;
 
         [JsonIgnore]
         public double MaleChance { get; set; }
@@ -336,6 +336,11 @@ namespace RogueDexWeb.Models.Sheet
             {
                 return Helper.GetRegion(CleanName);
             }
+        }
+
+        public override string ToString()
+        {
+            return $"[{this.DexNr}] {this.Species} ({this.FormName})";
         }
     }
 }

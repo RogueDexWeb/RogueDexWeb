@@ -54,16 +54,15 @@ namespace RogueDexWeb.Models
     {
         Male = 0,
         Female = 1,
+        Genderless = 2,
     }
 
     public class DexData
     {
         [JsonPropertyName("$sa")]
-        [JsonConverter(typeof(DexAttrConverter))]
         public DexAttr SeenAttr { get; set; }
 
         [JsonPropertyName("$ca")]
-        [JsonConverter(typeof(DexAttrConverter))]
         public DexAttr CaughtAttr { get; set; }
 
         [JsonPropertyName("$na")]
@@ -85,6 +84,8 @@ namespace RogueDexWeb.Models
         public string HexStringRibbons { get; set; } = string.Empty;
     }
 
+    [Flags]
+    [JsonConverter(typeof(JsonStringEnumConverter<DexAttr>))]
     public enum DexAttr : long
     {
         NonShiny = 1 << 0,
@@ -95,6 +96,33 @@ namespace RogueDexWeb.Models
         Variant2 = 1 << 5,
         Variant3 = 1 << 6,
         DefaultForm = 1 << 7,
+        Form2 = 1 << 8,
+        Form3 = 1 << 9,
+        Form4 = 1 << 10,
+        Form5 = 1 << 11,
+        Form6 = 1 << 12,
+        Form7 = 1 << 13,
+        Form8 = 1 << 14,
+        Form9 = 1 << 15,
+        Form10 = 1 << 16,
+        Form11 = 1 << 17,
+        Form12 = 1 << 18,
+        Form13 = 1 << 19,
+        Form14 = 1 << 20,
+        Form15 = 1 << 21,
+        Form16 = 1 << 22,
+        Form17 = 1 << 23,
+        Form18 = 1 << 24,
+        Form19 = 1 << 25,
+        Form20 = 1 << 26,
+        Form21 = 1 << 27,
+        Form22 = 1 << 28,
+        Form23 = 1 << 29,
+        Form24 = 1 << 30,
+        Form25 = 1L << 31,
+        Form26 = 1L << 32,
+        Form27 = 1L << 33,
+        Form28 = 1L << 34,
     }
 
     public enum Nature
@@ -126,6 +154,7 @@ namespace RogueDexWeb.Models
         Quirky = 24,
     }
 
+    [Flags]
     public enum NatureAttr : long
     {
         Hardy = 1 << Nature.Hardy,
@@ -182,6 +211,7 @@ namespace RogueDexWeb.Models
         public object? Moveset { get; set; }
     }
 
+    [Flags]
     public enum AbilityAttr : long
     {
         First = 1 << 0,
@@ -189,6 +219,7 @@ namespace RogueDexWeb.Models
         Hidden = 1 << 2,
     }
 
+    [Flags]
     public enum PassiveAttr : long
     {
         Unlocked = 1 << 0,
@@ -203,6 +234,7 @@ namespace RogueDexWeb.Models
         Rare = 3,
     }
 
+    [Flags]
     public enum EggMoveAttr : long
     {
         First = 1 << EggMove.First,

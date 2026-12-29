@@ -68,32 +68,119 @@
                 {
                     var abilityPassive = enc.Wave == 10 || enc.Wave == 50 ? $"{enc.Ability} ({enc.Passive})" : enc.Ability;
                     var isUnlock = GetIsUnlock(enc);
-                    var unlockStyling = string.IsNullOrEmpty(isUnlock) ? string.Empty : "background-color: darkgreen";
-                    <tr style="@unlockStyling">
+                    var unlockStyling = string.IsNullOrEmpty(isUnlock) ? string.Empty : "Row-New-Unlock";
+
+                    var variantStyling = string.Empty;
+                    switch (enc.VariantTier)
+                    {
+                        case VariantTier.Rare:
+                            variantStyling = "Cell-Variant-Rare";
+                            break;
+                        case VariantTier.Epic:
+                            variantStyling = "Cell-Variant-Epic";
+                            break;
+                        case VariantTier.Default:
+                        default:
+                            variantStyling = "Cell-Variant-Default";
+                            break;
+                    }
+
+                    var charmHAStyling = string.Empty;
+                    switch (enc.HAAtCharmValue)
+                    {
+                        case { } when enc.HAAtCharmValue.StartsWith("+1"):
+                            charmHAStyling = "Cell-Charms-1";
+                            break;
+                        case { } when enc.HAAtCharmValue.StartsWith("+2"):
+                            charmHAStyling = "Cell-Charms-2";
+                            break;
+                        case { } when enc.HAAtCharmValue.StartsWith("+3"):
+                            charmHAStyling = "Cell-Charms-3";
+                            break;
+                        case { } when enc.HAAtCharmValue.StartsWith("+0"):
+                        default:
+                            charmHAStyling = "Cell-Charms-0";
+                            break;
+                    }
+
+                    var charmShinyStyling = string.Empty;
+                    switch (enc.ShinyAtCharmValue)
+                    {
+                        case { } when enc.ShinyAtCharmValue.StartsWith("+1"):
+                            charmShinyStyling = "Cell-Charms-1";
+                            break;
+                        case { } when enc.ShinyAtCharmValue.StartsWith("+2"):
+                            charmShinyStyling = "Cell-Charms-2";
+                            break;
+                        case { } when enc.ShinyAtCharmValue.StartsWith("+3"):
+                            charmShinyStyling = "Cell-Charms-3";
+                            break;
+                        case { } when enc.ShinyAtCharmValue.StartsWith("+0"):
+                        default:
+                            charmShinyStyling = "Cell-Charms-0";
+                            break;
+                    }
+
+                    var luresStyling = string.Empty;
+                    switch (enc.Lures)
+                    {
+                        case { } when enc.Lures.StartsWith("1"):
+                            luresStyling = "Cell-Lures-1";
+                            break;
+                        case { } when enc.Lures.StartsWith("2"):
+                            luresStyling = "Cell-Lures-2";
+                            break;
+                        case { } when enc.Lures.StartsWith("3"):
+                            luresStyling = "Cell-Lures-3";
+                            break;
+                        case { } when enc.Lures.StartsWith("0"):
+                        default:
+                            luresStyling = "Cell-Lures-0";
+                            break;
+                    }
+
+                    var isBoss = enc.Wave == 50;
+                    var isCatchable = enc.EncounterType == EncounterType.Wild && !isBoss;
+                    var uncatchableStyling = isCatchable ? string.Empty : "Row-Uncatchable";
+
+                    var explodeStyling = string.Empty;
+                    switch (enc.Moves)
+                    {
+                        case { } when enc.Moves.Contains("EXPLOSION", StringComparison.InvariantCultureIgnoreCase):
+                        case { } when enc.Moves.Contains("FINAL_GAMBIT", StringComparison.InvariantCultureIgnoreCase):
+                        case { } when enc.Moves.Contains("MISTY_EXPLOSION", StringComparison.InvariantCultureIgnoreCase):
+                        case { } when enc.Moves.Contains("PARTING_SHOT", StringComparison.InvariantCultureIgnoreCase):
+                        case { } when enc.Moves.Contains("SELF_DESTRUCT", StringComparison.InvariantCultureIgnoreCase):
+                        case { } when enc.Moves.Contains("TELEPORT", StringComparison.InvariantCultureIgnoreCase):
+                            explodeStyling = "Cell-Explode";
+                            break;
+                    }
+
+                    <tr class="@unlockStyling @uncatchableStyling">
                         <td style="text-align: center">@isUnlock</td>
                         <td style="text-align: right">@enc.Wave</td>
                         <td style="text-align: left">@enc.Biome.FormatText()</td>
                         <td style="text-align: left">@enc.EncounterType.ToString()</td>
-                        <td style="text-align: center">@enc.Lures</td>
+                        <td style="text-align: center" class="@luresStyling">@enc.Lures</td>
                         <td style="text-align: center">@enc.FieldPosition.FormatText()</td>
                         <td style="text-align: left">@enc.PokemonName.FormatText()</td>
                         <td style="text-align: left">@enc.FormName</td>
                         <td style="text-align: left">@abilityPassive</td>
                         <td style="text-align: left">@enc.HiddenAbility</td>
-                        <td style="text-align: center">@enc.HAAtCharm</td>
-                        <td style="text-align: center">@enc.ShinyAtCharmValue</td>
-                        <td style="text-align: center">@enc.VariantTier.ToString()</td>
+                        <td style="text-align: center" class="@charmHAStyling">@enc.HAAtCharmValue</td>
+                        <td style="text-align: center" class="@charmShinyStyling">@enc.ShinyAtCharmValue</td>
+                        <td style="text-align: center" class="@variantStyling">@enc.VariantTier.ToString()</td>
                         <td style="text-align: center">@enc.IVs[0]</td>
                         <td style="text-align: center">@enc.IVs[1]</td>
                         <td style="text-align: center">@enc.IVs[2]</td>
                         <td style="text-align: center">@enc.IVs[3]</td>
                         <td style="text-align: center">@enc.IVs[4]</td>
                         <td style="text-align: center">@enc.IVs[5]</td>
-                        <td style="text-align: center">@enc.Nature.FormatText()</td>
-                        <td style="text-align: center">@enc.Gender.FormatText()</td>
+                        <td style="text-align: center">@enc.NatureString.FormatText()</td>
+                        <td style="text-align: center">@enc.GenderString.FormatText()</td>
                         <td style="text-align: center">@enc.Rarity.FormatText()</td>
                         <td style="text-align: left">@enc.Types</td>
-                        <td style="text-align: left">@enc.Moves</td>
+                        <td style="text-align: left" class="@explodeStyling">@enc.Moves</td>
                     </tr>
                 }
             </tbody>

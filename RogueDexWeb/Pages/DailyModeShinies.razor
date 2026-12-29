@@ -40,6 +40,9 @@
     [Parameter]
     public SaveFile? SaveData { get; set; }
 
+    [Parameter]
+    public List<FullDexData> FullDexDataList { get; set; } = new();
+
     private Guid _tableRenderKey = Guid.NewGuid();
     private bool _shouldRenderTable = true;
 
@@ -79,6 +82,7 @@
             if (dailyInfo is null)
             {
                 ErrorMessage = "Could not find any daily information";
+                IsLoading = false;
                 return;
             }
 
@@ -93,7 +97,17 @@
             }
 
             SaveData = saveData;
-            
+
+            var fullDexDataList = await Helper.GetFullDexData(LocalStorage);
+            if (fullDexDataList is null)
+            {
+                ErrorMessage = "Could not find any dex data, please go to the Upload page first";
+                IsLoading = false;
+                return;
+            }
+
+            FullDexDataList = fullDexDataList;
+
             var newData = await Helper.GetData(SaveData, DailyInfo, DateToShow);
             newData = newData.Where(d => !string.IsNullOrEmpty(d.ShinyAtCharmValue)).ToList();
             await UpdateDataAsync(newData);
@@ -159,27 +173,37 @@
         IsLoading = false;
     }
 
-    private string GetIsUnlock(SheetEncounters encounters)
+    private string GetIsUnlock(SheetEncounters enc)
     {
         try
         {
-            var dexAttr = DexAttr.Shiny;
-            switch (encounters.VariantTier)
+            if (SaveData is null)
             {
+                ErrorMessage = "Could not find any save data, please go to the Upload page first";
+                return string.Empty;
+            }
+
+            var fullDexData = FullDexDataList.Single(fdd => fdd.DexNr == enc.SpeciesID);
+            var saveData = SaveData.DexData[enc.SpeciesID];
+            var starterSaveData = SaveData.DexData[fullDexData.Species.StarterDexNr];
+
+            DexAttr shinyAttr;
+            switch (enc.VariantTier)
+            {
+                default:
                 case VariantTier.Default:
-                    dexAttr = DexAttr.Shiny;
+                    shinyAttr = DexAttr.Shiny;
                     break;
                 case VariantTier.Rare:
-                    dexAttr = DexAttr.Variant2;
+                    shinyAttr = DexAttr.Variant2;
                     break;
                 case VariantTier.Epic:
-                    dexAttr = DexAttr.Variant3;
+                    shinyAttr = DexAttr.Variant3;
                     break;
             }
 
-            var hasShiny = SaveData?.DexData[encounters.SpeciesID].CaughtAttr.HasFlag(dexAttr) ?? false;
+            var hasShiny = starterSaveData.CaughtAttr.HasFlag(shinyAttr);
             return hasShiny ? string.Empty : "NEW";
-
         }
         catch (Exception ex)
         {

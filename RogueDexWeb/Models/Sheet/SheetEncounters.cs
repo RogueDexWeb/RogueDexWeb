@@ -102,10 +102,32 @@ namespace RogueDexWeb.Models.Sheet
         public string Passive { get; set; } = string.Empty;
 
         [Name("Nature")]
-        public string Nature { get; set; } = string.Empty;
+        public string NatureString { get; set; } = string.Empty;
+
+        [Ignore]
+        public Nature Nature
+        {
+            get
+            {
+                var properCase = string.Concat(this.NatureString[0].ToString().ToUpper(), this.NatureString.ToLower().AsSpan(1));
+                var nature = Enum.Parse<Nature>(properCase);
+                return nature;
+            }
+        }
 
         [Name("Gender")]
-        public string Gender { get; set; } = string.Empty;
+        public string GenderString { get; set; } = string.Empty;
+
+        [Ignore]
+        public Gender Gender
+        {
+            get
+            {
+                var properCase = string.Concat(this.GenderString[0].ToString().ToUpper(), this.GenderString.ToLower().AsSpan(1));
+                var gender = Enum.Parse<Gender>(properCase);
+                return gender;
+            }
+        }
 
         [Name("Rarity")]
         public string Rarity { get; set; } = string.Empty;
@@ -118,6 +140,9 @@ namespace RogueDexWeb.Models.Sheet
 
         [Name("HA at Charm")]
         public string HAAtCharm { get; set; } = string.Empty;
+
+        [Ignore]
+        public string HAAtCharmValue { get; set; } = string.Empty;
 
         [Name("isHA")]
         public string IsHA { get; set; } = string.Empty;

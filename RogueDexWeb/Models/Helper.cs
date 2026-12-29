@@ -33,6 +33,17 @@ namespace RogueDexWeb.Models
             return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.Replace('_', ' ').ToLower());
         }
 
+        public static async Task<List<FullDexData>> GetFullDexData(ILocalStorageHelper localStorage)
+        {
+            var fullDexDataList = await localStorage.GetItem<List<FullDexData>>("fulldexdata");
+            if (fullDexDataList is not null)
+            {
+                return fullDexDataList;
+            }
+
+            return new();
+        }
+
         public static async Task<List<T>> FetchFromSpreadsheet<T>(string sheetid, string gid, string range)
         {
             using (HttpClient client = new HttpClient())
@@ -49,7 +60,7 @@ namespace RogueDexWeb.Models
                     }
                 }
 
-                return new List<T>();
+                return new();
             }
         }
 
@@ -103,8 +114,17 @@ namespace RogueDexWeb.Models
             var dailyDataList = await Helper.FetchFromSpreadsheet<SheetEncounters>(Constants.HistorySpreadSheetID, gid, range);
             foreach (var enc in dailyDataList)
             {
+
+                if (!string.IsNullOrEmpty(enc.HAAtCharm) && int.TryParse(enc.HAAtCharm, out var haAtCharm))
+                {
+                    enc.HAAtCharmValue = haAtCharm > dailyInfo.AbilityCharms ? $"+{haAtCharm - dailyInfo.AbilityCharms} charms ({haAtCharm})" : $"+0 charms ({dailyInfo.AbilityCharms})";
+                }
+
                 var shinyAtCharm = Helper.ShinyAtCharm(enc.PokemonID, enc.EncounterType, saveData, dailyInfo);
-                enc.ShinyAtCharmValue = shinyAtCharm.HasValue ? shinyAtCharm.Value.ToString() : "";
+                if (shinyAtCharm.HasValue)
+                {
+                    enc.ShinyAtCharmValue = shinyAtCharm.Value > dailyInfo.ShinyCharms ? $"+{shinyAtCharm.Value - dailyInfo.ShinyCharms} charms ({shinyAtCharm.Value})" : $"+0 charms ({dailyInfo.ShinyCharms})";
+                }
             }
 
             return dailyDataList;

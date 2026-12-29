@@ -180,7 +180,24 @@
     protected override async Task OnInitializedAsync()
     {
         IsLoading = true;
-        await GetFullDexData();
+
+        try
+        {
+            var fullDexDataList = await Helper.GetFullDexData(LocalStorage);
+            if (fullDexDataList is null)
+            {
+                ErrorMessage = "Could not find any dex data, please go to the Upload page first";
+                IsLoading = false;
+                return;                
+            }
+
+            await UpdateDataAsync(fullDexDataList);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
         IsLoading = false;
     }
 
@@ -199,24 +216,5 @@
         _shouldRenderTable = true;
 
         StateHasChanged();
-    }
-
-    public async Task GetFullDexData()
-    {
-        try
-        {
-            var fullDexDataList = await LocalStorage.GetItem<List<FullDexData>>("fulldexdata");
-            if (fullDexDataList is null)
-            {
-                ErrorMessage = "No data found, please upload your Save File on the Home page.";
-                return;
-            }
-            
-            await UpdateDataAsync(fullDexDataList);
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = ex.Message;
-        }
     }
 }
