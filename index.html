@@ -13,7 +13,7 @@
         baseTag.href = (path.indexOf(appRoot) === 0 || path + "/" === appRoot) ? appRoot : "/";
         document.head.appendChild(baseTag);
     </script>
-    <link href="_framework/dotnet.kd7f3vxban.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-6J06+z+Dkmi0xFTGGNkVAZmbOg9cyI99j8QqDuRf8as=" />
+    <link href="_framework/dotnet.vko2va3l9y.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-EcDf4c+gDNSZy+zrfUBWXOKR4QAq1A7d0sYFCJouXwk=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -22,20 +22,20 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.66stpp682q.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.kd7f3vxban.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.816pn5h37b.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js"
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.vko2va3l9y.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.66stpp682q.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
     "./_framework/blazor.webassembly.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
-    "./_framework/dotnet.js": "sha256-6J06+z+Dkmi0xFTGGNkVAZmbOg9cyI99j8QqDuRf8as=",
-    "./_framework/dotnet.kd7f3vxban.js": "sha256-6J06+z+Dkmi0xFTGGNkVAZmbOg9cyI99j8QqDuRf8as=",
+    "./_framework/dotnet.js": "sha256-EcDf4c+gDNSZy+zrfUBWXOKR4QAq1A7d0sYFCJouXwk=",
     "./_framework/dotnet.native.816pn5h37b.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
     "./_framework/dotnet.native.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
     "./_framework/dotnet.runtime.er77secmon.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
-    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0="
+    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
+    "./_framework/dotnet.vko2va3l9y.js": "sha256-EcDf4c+gDNSZy+zrfUBWXOKR4QAq1A7d0sYFCJouXwk="
   }
 }</script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -61,6 +61,24 @@
     <script src="_framework/blazor.webassembly.66stpp682q.js"></script>
     <script src="LocalStorage.js"></script>
     <script>
+        jQuery.extend(jQuery.fn.dataTableExt.oSort, {
+            "non-empty-string-asc": function (str1, str2) {
+                if (str1 == "")
+                    return 1;
+                if (str2 == "")
+                    return -1;
+                return ((str1 < str2) ? -1 : ((str1 > str2) ? 1 : 0));
+            },
+
+            "non-empty-string-desc": function (str1, str2) {
+                if (str1 == "")
+                    return 1;
+                if (str2 == "")
+                    return -1;
+                return ((str1 < str2) ? 1 : ((str1 > str2) ? -1 : 0));
+            }
+        });
+
         function DataTablesAdd(table, orderList) {
             if ($.fn.DataTable.isDataTable(table)) {
                 $(table).DataTable().destroy();
@@ -73,6 +91,9 @@
                     headerOffset: $('#topnavbar').outerHeight(),
                 },
                 order: orderList,
+                columnDefs: [
+                    { type: 'non-empty-string', targets: [0,7,10,11,12,21] }
+                ],
                 initComplete: function () {
                     // Only move tfoot if it hasn't been moved already
                     if ($(table + ' thead tr.filter-row').length === 0) {

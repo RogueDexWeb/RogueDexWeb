@@ -166,3 +166,56 @@ table {
 .dt-container {
     margin: 5px 0px 1.5rem 0px;
 }
+
+.Row-New-Unlock {
+    background-color: #123D24 !important;
+}
+
+.Row-Uncatchable {
+    color: #999;
+}
+
+.Cell-Variant-Default {
+}
+
+.Cell-Variant-Rare {
+    color: deepskyblue;
+}
+
+.Cell-Variant-Epic {
+    color: #FF4D4D;
+}
+
+.Cell-Charms-0 {
+}
+
+.Cell-Charms-1 {
+    color: deepskyblue;
+}
+
+.Cell-Charms-2 {
+    color: darkorange;
+}
+
+.Cell-Charms-3 {
+    color: #FF4D4D;
+}
+
+.Cell-Lures-0 {
+}
+
+.Cell-Lures-1 {
+    color: greenyellow;
+}
+
+.Cell-Lures-2 {
+    color: deepskyblue;
+}
+
+.Cell-Lures-3 {
+    color: darkorange;
+}
+
+.Cell-Explode {
+    color: red;
+}
