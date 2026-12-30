@@ -1,0 +1,331 @@
+﻿@page "/DailyModeMap"
+
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject ILocalStorageHelper LocalStorage
+
+<h3>Daily Mode Map</h3>
+
+<div class="mb-3">
+    <label style="color:red">@ErrorMessage</label>
+</div>
+
+@if (DailyKeys.Count > 0)
+{
+    <select value="@DateToShow" @onchange="@OnDailyKeysChanged">
+        @foreach (var key in DailyKeys)
+        {
+            <option value="@key">@key.SheetName</option>
+        }
+    </select>
+}
+
+@if (IsLoading)
+{
+    <div class="mb-3">
+        <label style="color:red">Loading...</label>
+    </div>
+}
+
+@if (DailyGroupedDataList.Count > 0)
+{
+    var lastKey = 0;
+    <section class="tiles-container">
+        @foreach (var group in DailyGroupedDataList)
+        {
+            var currKey = group.First().Wave;
+            if (currKey <= lastKey)
+            {
+                var n = 1;
+                while (n < currKey)
+                {
+                    <div class="tile-empty">
+                    </div>
+                    n += 10;
+                }                
+            }
+
+            <div class="tile">
+                <h2>@group.Key</h2>
+                @foreach (var enc in group.Where(d => !string.IsNullOrEmpty(this.GetIsUnlock(d))))
+                {
+                    <p>@enc.ToString()</p>
+                }
+            </div>
+
+            lastKey = currKey;
+        }
+    </section>
+}
+
+@code {
+    [Parameter]
+    public bool IsLoading { get; set; } = true;
+
+    [Parameter]
+    public string ErrorMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public List<IGrouping<string, SheetEncounters>> DailyGroupedDataList { get; set; } = new();
+
+    [Parameter]
+    public List<SheetHistoryDates> DailyKeys { get; set; } = new();
+
+    [Parameter]
+    public SheetHistoryDates? DateToShow { get; set; }
+
+    [Parameter]
+    public SheetDailyInfo? DailyInfo { get; set; }
+
+    [Parameter]
+    public SaveFile? SaveData { get; set; }
+
+    [Parameter]
+    public List<FullDexData> FullDexDataList { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            DailyKeys = await Helper.GetDailyKeys(LocalStorage);
+            var date = await Helper.SelectDailyKey(LocalStorage, DailyKeys);
+            if (date is null)
+            {
+                ErrorMessage = "Could not find any daily dates to show";
+                IsLoading = false;
+                return;
+            }
+
+            DateToShow = date;
+
+            var dailyInfo = await Helper.GetDailyInfo();
+            if (dailyInfo is null)
+            {
+                ErrorMessage = "Could not find any daily information";
+                IsLoading = false;
+                return;
+            }
+
+            DailyInfo = dailyInfo;
+
+            var saveData = await Helper.GetSaveData(LocalStorage);
+            if (saveData is null)
+            {
+                ErrorMessage = "Could not find any save data, please go to the Upload page first";
+                IsLoading = false;
+                return;
+            }
+
+            SaveData = saveData;
+
+            var fullDexDataList = await Helper.GetFullDexData(LocalStorage);
+            if (fullDexDataList is null)
+            {
+                ErrorMessage = "Could not find any dex data, please go to the Upload page first";
+                IsLoading = false;
+                return;
+            }
+
+            FullDexDataList = fullDexDataList;
+
+            var newData = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+            var groupedData = newData.Where(d => d.Wave > 0 && d.Wave < 50).GroupBy(d => $"{Math.Floor((d.Wave-1) / 10.0) * 10 + 1} - {d.Biome}").ToList();
+            DailyGroupedDataList = groupedData;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        IsLoading = false;
+    }
+
+    private async Task OnDailyKeysChanged(ChangeEventArgs e)
+    {
+        IsLoading = true;
+        try
+        {
+            if (e.Value is not null)
+            {
+                DateToShow = DailyKeys.First(k => k.SheetName.Equals(e.Value));
+                await LocalStorage.SetItem<SheetHistoryDates>("dailykey", DateToShow);
+
+                if (SaveData is null)
+                {
+                    ErrorMessage = "Could not find any save data, please go to the Upload page first";
+                    IsLoading = false;
+                    return;
+                }
+
+                if (DailyInfo is null)
+                {
+                    ErrorMessage = "Could not find any daily information";
+                    return;
+                }
+
+                var newData = await Helper.GetData(SaveData, DailyInfo, DateToShow);
+                var groupedData = newData.Where(d => d.Wave > 0 && d.Wave < 50).GroupBy(d => $"{Math.Floor((d.Wave - 1) / 10.0) * 10 + 1} - {d.Biome}").ToList();
+                DailyGroupedDataList = groupedData;
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        IsLoading = false;
+    }
+
+    private string GetIsUnlock(SheetEncounters enc)
+    {
+        try
+        {
+            if (SaveData is null)
+            {
+                ErrorMessage = "Could not find any save data, please go to the Upload page first";
+                return string.Empty;
+            }
+
+            var unlocks = new List<string>();
+
+            var isBoss = enc.Wave == 50;
+            var isCatchable = enc.EncounterType == EncounterType.Wild && !isBoss;
+
+            var fullDexData = FullDexDataList.Single(fdd => fdd.DexNr == enc.SpeciesID);
+            var starterDexNr = fullDexData.Species.StarterDexNr;
+            if (enc.SpeciesID == 25 && enc.FormIndex > 1)
+            {
+                // Remove when pikachu cosplay split is live
+                starterDexNr = 25;
+            }
+
+            var dexData = SaveData.DexData[enc.SpeciesID];
+            var starterDexData = SaveData.DexData[starterDexNr];
+
+            var starterData = SaveData.StarterData[starterDexNr];
+
+            if (!string.IsNullOrEmpty(enc.ShinyAtCharmValue))
+            {
+                DexAttr shinyAttr;
+                switch (enc.VariantTier)
+                {
+                    default:
+                    case VariantTier.Default:
+                        shinyAttr = DexAttr.Shiny;
+                        break;
+                    case VariantTier.Rare:
+                        shinyAttr = DexAttr.Variant2;
+                        break;
+                    case VariantTier.Epic:
+                        shinyAttr = DexAttr.Variant3;
+                        break;
+                }
+
+                var hasShiny = starterDexData.CaughtAttr.HasFlag(shinyAttr);
+                if (!hasShiny && isCatchable)
+                {
+                    unlocks.Add("Shiny");
+                }
+            }
+
+            var hasStarter = starterDexData.CaughtCount > 0;
+            if (!hasStarter && isCatchable)
+            {
+                unlocks.Add("Starter");
+            }
+
+            var hasCaught = dexData.CaughtCount > 0;
+            if (!hasCaught && isCatchable)
+            {
+                unlocks.Add("Caught");
+            }
+
+            var hasFought = dexData.SeenCount > 0;
+            if (!hasFought && enc.EncounterType != EncounterType.Starter)
+            {
+                unlocks.Add("Fought");
+            }
+
+            AbilityAttr? abilityAttr = null;
+            if (enc.Ability.Equals(enc.ForcedAbility))
+            {
+                switch (enc.AbilityIndex)
+                {
+                    case "0":
+                        abilityAttr = AbilityAttr.First;
+                        break;
+                    case "1":
+                        abilityAttr = AbilityAttr.Second;
+                        break;
+                    case "2":
+                        abilityAttr = AbilityAttr.Hidden;
+                        break;
+                }
+            }
+            else
+            {
+                // if forced ability is different, then a starting Ability Charm overrode the default with the pokemons Hidden Ability.
+                abilityAttr = AbilityAttr.Hidden;
+            }
+
+            if (abilityAttr.HasValue && abilityAttr == AbilityAttr.Hidden)
+            {
+                var hasHA = starterData.AbilityAttr.HasFlag(abilityAttr.Value);
+                if (!hasHA && isCatchable)
+                {
+                    unlocks.Add("HA");
+                }
+
+            }
+            else if (abilityAttr.HasValue)
+            {
+                var hasAbility = starterData.AbilityAttr.HasFlag(abilityAttr);
+                if (!hasAbility && isCatchable)
+                {
+                    unlocks.Add("Ability");
+                }
+            }
+
+            var natureAttr = (NatureAttr)(1 << (int)enc.Nature);
+            var hasNature = starterDexData.NatureAttr.HasFlag(natureAttr);
+            if (!hasNature && isCatchable)
+            {
+                unlocks.Add("Nature");
+            }
+
+            if (!string.IsNullOrEmpty(enc.FormName))
+            {
+                var formAttrIndex = 1L << (7 + enc.FormIndex);
+                var hasForm = starterDexData.CaughtAttr.HasFlag((DexAttr)formAttrIndex);
+                if (!hasForm && isCatchable)
+                {
+                    unlocks.Add("Form");
+                }
+            }
+
+            if (enc.Gender != Gender.Genderless)
+            {
+                var genderAttr = (DexAttr)(1 << 2 + (int)enc.Gender);
+                var hasGender = starterDexData.CaughtAttr.HasFlag(genderAttr);
+                if (!hasGender && isCatchable)
+                {
+                    unlocks.Add("Gender");
+                }
+            }
+
+            var hasIV = starterDexData.IVs.Where((iv, i) => iv < enc.IVs[i]).Count() == 0;
+            if (!hasIV && isCatchable)
+            {
+                unlocks.Add("IVs");
+            }
+
+            return string.Join(", ", unlocks);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            return string.Empty;
+        }
+    }
+}

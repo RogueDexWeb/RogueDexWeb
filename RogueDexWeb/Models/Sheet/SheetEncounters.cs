@@ -171,7 +171,8 @@ namespace RogueDexWeb.Models.Sheet
 
         public override string ToString()
         {
-            return $"[{this.SpeciesID}] {this.PokemonName} ({this.FormName}) W{this.Wave} {this.Biome.FormatText()} {this.Lures}";
+            var form = string.IsNullOrEmpty(this.FormName) ? "" : $" ({this.FormName})";
+            return $"[{this.SpeciesID}] {this.PokemonName}{form} W{this.Wave} {this.Biome.FormatText()} {this.Lures}";
         }
     }
 

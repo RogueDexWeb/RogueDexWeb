@@ -219,3 +219,20 @@ table {
 .Cell-Explode {
     color: red;
 }
+
+.tiles-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.tile {
+    background-color: #777;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.tile-empty {
+    padding: 20px;
+    border-radius: 10px;
+}
