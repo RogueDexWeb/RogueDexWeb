@@ -173,7 +173,10 @@
             {
                 new object[] { 0, "asc" }
             };
-            await JS.InvokeVoidAsync("DataTablesAdd", ["#fulldextable", order]);
+            var nonEmptySortColumns = new object[]
+            {
+            };
+            await JS.InvokeVoidAsync("DataTablesAdd", ["#encounterstable", order, nonEmptySortColumns]);
         }
     }
 
