@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RogueDexWeb</title>
     <base href="/" />
-    <link href="_framework/dotnet.rjvo40ui06.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-SWZ71etZzF/HABHwc+ej59evk2LFEG9RIjRvpwDjIzk=" />
+    <link href="_framework/dotnet.w80xnoidzf.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-gEm04/p+u+WZIaIhguGastEDF0+I3TbyTBMtA6cJX0Q=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -16,19 +16,19 @@
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.66stpp682q.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.816pn5h37b.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.rjvo40ui06.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js"
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.w80xnoidzf.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.66stpp682q.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
     "./_framework/blazor.webassembly.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
-    "./_framework/dotnet.js": "sha256-SWZ71etZzF/HABHwc+ej59evk2LFEG9RIjRvpwDjIzk=",
+    "./_framework/dotnet.js": "sha256-gEm04/p+u+WZIaIhguGastEDF0+I3TbyTBMtA6cJX0Q=",
     "./_framework/dotnet.native.816pn5h37b.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
     "./_framework/dotnet.native.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
-    "./_framework/dotnet.rjvo40ui06.js": "sha256-SWZ71etZzF/HABHwc+ej59evk2LFEG9RIjRvpwDjIzk=",
     "./_framework/dotnet.runtime.er77secmon.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
-    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0="
+    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
+    "./_framework/dotnet.w80xnoidzf.js": "sha256-gEm04/p+u+WZIaIhguGastEDF0+I3TbyTBMtA6cJX0Q="
   }
 }</script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -51,105 +51,117 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
+    <script type="text/javascript">
+            (function(l) {
+                if (l.search[1] === '/') {
+                    var decoded = l.search.slice(1).split('&').map(function(s) {
+                        return s.replace(/~and~/g, '&')
+                    }).join('?');
+                    window.history.replaceState(null, null,
+                        l.pathname.slice(0, -1) + decoded + l.hash
+                    );
+                }
+            }(window.location))
+    </script>
     <script src="_framework/blazor.webassembly.66stpp682q.js"></script>
     <script src="LocalStorage.js"></script>
     <script>
-        jQuery.extend(jQuery.fn.dataTableExt.oSort, {
-            "non-empty-string-asc": function (str1, str2) {
-                if (str1 == "" && str2 == "") return 0;
-                if (str1 == "") return 1;
-                if (str2 == "") return -1;
-                return ((str1 < str2) ? -1 : ((str1 > str2) ? 1 : 0));
-            },
+                jQuery.extend(jQuery.fn.dataTableExt.oSort, {
+                    "non-empty-string-asc": function (str1, str2) {
+                        if (str1 == "" && str2 == "") return 0;
+                        if (str1 == "") return 1;
+                        if (str2 == "") return -1;
+                        return ((str1 < str2) ? -1 : ((str1 > str2) ? 1 : 0));
+                    },
 
-            "non-empty-string-desc": function (str1, str2) {
-                if (str1 == "" && str2 == "") return 0;
-                if (str1 == "") return 1;
-                if (str2 == "") return -1;
-                return ((str1 < str2) ? 1 : ((str1 > str2) ? -1 : 0));
-            }
-        });
+                    "non-empty-string-desc": function (str1, str2) {
+                        if (str1 == "" && str2 == "") return 0;
+                        if (str1 == "") return 1;
+                        if (str2 == "") return -1;
+                        return ((str1 < str2) ? 1 : ((str1 > str2) ? -1 : 0));
+                    }
+                });
 
-        function DataTablesAdd(table, orderList) {
-            if ($.fn.DataTable.isDataTable(table)) {
-                $(table).DataTable().destroy();
-            }
-
-            $(table).DataTable({
-                paging: false,
-                dom: 'lrt',
-                fixedHeader: {
-                    headerOffset: $('#topnavbar').outerHeight(),
-                },
-                order: orderList,
-                columnDefs: [
-                    { type: 'non-empty-string', targets: [0,7,10,11,12,21] }
-                ],
-                initComplete: function () {
-                    // Only move tfoot if it hasn't been moved already
-                    if ($(table + ' thead tr.filter-row').length === 0) {
-                        $(table + ' tfoot tr').addClass('filter-row').appendTo(table + ' thead');
+                function DataTablesAdd(table, orderList) {
+                    if ($.fn.DataTable.isDataTable(table)) {
+                        $(table).DataTable().destroy();
                     }
 
-                    this.api()
-                        .columns()
-                        .every(function () {
-                            let column = this;
-                            // Target the input if already created, or create a new one
-                            let headerCell = $(table + ' thead tr.filter-row th').eq(column.index());
-                            let title = headerCell.text();
+                    $(table).DataTable({
+                        paging: false,
+                        dom: 'lrt',
+                        fixedHeader: {
+                            headerOffset: $('#topnavbar').outerHeight(),
+                        },
+                        order: orderList,
+                        columnDefs: [
+                            { type: 'non-empty-string', targets: [0,7,10,11,12,21] }
+                        ],
+                        initComplete: function () {
+                            // Only move tfoot if it hasn't been moved already
+                            if ($(table + ' thead tr.filter-row').length === 0) {
+                                $(table + ' tfoot tr').addClass('filter-row').appendTo(table + ' thead');
+                            }
 
-                            let input = document.createElement('input');
-                            input.style.width = "100%";
-                            input.style.minWidth = "30px";
-                            input.placeholder = title;
-                            headerCell.empty().append(input);
+                            this.api()
+                                .columns()
+                                .every(function () {
+                                    let column = this;
+                                    // Target the input if already created, or create a new one
+                                    let headerCell = $(table + ' thead tr.filter-row th').eq(column.index());
+                                    let title = headerCell.text();
 
-                            input.addEventListener('keyup', () => {
-                                if (column.search() !== input.value) {
-                                    column.search(input.value).draw();
-                                }
-                            });
+                                    let input = document.createElement('input');
+                                    input.style.width = "100%";
+                                    input.style.minWidth = "30px";
+                                    input.placeholder = title;
+                                    headerCell.empty().append(input);
 
-                            input.addEventListener('click', (e) => {
-                                e.stopPropagation();
-                            });
-                        });
+                                    input.addEventListener('keyup', () => {
+                                        if (column.search() !== input.value) {
+                                            column.search(input.value).draw();
+                                        }
+                                    });
+
+                                    input.addEventListener('click', (e) => {
+                                        e.stopPropagation();
+                                    });
+                                });
+                        }
+                    });
                 }
-            });
-        }
 
-        function DataTablesRemove(table) {
-            if ($.fn.DataTable.isDataTable(table)) {
-                // Move the filter row back to tfoot so Blazor's DOM structure matches its RenderTree
-                $(table + ' thead tr.filter-row').removeClass('filter-row').appendTo(table + ' tfoot');
-                $(table).DataTable().destroy();
-            }
-        }
+                function DataTablesRemove(table) {
+                    if ($.fn.DataTable.isDataTable(table)) {
+                        // Move the filter row back to tfoot so Blazor's DOM structure matches its RenderTree
+                        $(table + ' thead tr.filter-row').removeClass('filter-row').appendTo(table + ' tfoot');
+                        $(table).DataTable().destroy();
+                    }
+                }
 
-        // document.querySelectorAll('a.toggle-vis').forEach((el) => {
-        //     el.addEventListener('click', function (e) {
-        //         e.preventDefault();
+                // document.querySelectorAll('a.toggle-vis').forEach((el) => {
+                //     el.addEventListener('click', function (e) {
+                //         e.preventDefault();
 
-        //         let columnIdx = e.target.getAttribute('data-column');
-        //         let column = table.column(columnIdx);
+                //         let columnIdx = e.target.getAttribute('data-column');
+                //         let column = table.column(columnIdx);
 
-        //         Toggle the visibility
-        //         column.visible(!column.visible());
-        //     });
-        // });
+                //         Toggle the visibility
+                //         column.visible(!column.visible());
+                //     });
+                // });
     </script>
     <script type="text/javascript">
-        (function (l) {
-            if (l.search[1] === '/') {
-                var decoded = l.search.slice(1).split('&').map(function (s) {
-                    return s.replace(/~and~/g, '&')
-                }).join('?');
-                window.history.replaceState(null, null,
-                    l.pathname.slice(0, -1) + decoded + l.hash
-                );
-            }
-        }(window.location))
+                (function (l) {
+                    if (l.search[1] === '/') {
+                        var decoded = l.search.slice(1).split('&').map(function (s) {
+                            return s.replace(/~and~/g, '&')
+                        }).join('?');
+                        window.history.replaceState(null, null,
+                            l.pathname.slice(0, -1) + decoded + l.hash
+                        );
+                    }
+                }(window.location))
     </script>
 </body>
 
