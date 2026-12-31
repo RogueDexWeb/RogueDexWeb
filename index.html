@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RogueDexWeb</title>
     <base href="/" />
-    <link href="_framework/dotnet.w80xnoidzf.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-gEm04/p+u+WZIaIhguGastEDF0+I3TbyTBMtA6cJX0Q=" />
+    <link href="_framework/dotnet.olskp3nhdu.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-zCJxJ1qg0tAiweQgwx+x7/q0s8Nu0xkSPLSfanYjkqE=" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -16,19 +16,19 @@
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.66stpp682q.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.816pn5h37b.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.w80xnoidzf.js"
+    "./_framework/dotnet.js": "./_framework/dotnet.olskp3nhdu.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.66stpp682q.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
     "./_framework/blazor.webassembly.js": "sha256-3lCWrko3zwspV40aQhs2S/IMkRSarnHRKIdkHhuXIBA=",
-    "./_framework/dotnet.js": "sha256-gEm04/p+u+WZIaIhguGastEDF0+I3TbyTBMtA6cJX0Q=",
+    "./_framework/dotnet.js": "sha256-zCJxJ1qg0tAiweQgwx+x7/q0s8Nu0xkSPLSfanYjkqE=",
     "./_framework/dotnet.native.816pn5h37b.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
     "./_framework/dotnet.native.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
+    "./_framework/dotnet.olskp3nhdu.js": "sha256-zCJxJ1qg0tAiweQgwx+x7/q0s8Nu0xkSPLSfanYjkqE=",
     "./_framework/dotnet.runtime.er77secmon.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
-    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
-    "./_framework/dotnet.w80xnoidzf.js": "sha256-gEm04/p+u+WZIaIhguGastEDF0+I3TbyTBMtA6cJX0Q="
+    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0="
   }
 }</script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -82,7 +82,7 @@
                     }
                 });
 
-                function DataTablesAdd(table, orderList) {
+                function DataTablesAdd(table, orderList, nonEmptySortColumns) {
                     if ($.fn.DataTable.isDataTable(table)) {
                         $(table).DataTable().destroy();
                     }
@@ -95,7 +95,7 @@
                         },
                         order: orderList,
                         columnDefs: [
-                            { type: 'non-empty-string', targets: [0,7,10,11,12,21] }
+                            { type: 'non-empty-string', targets: nonEmptySortColumns }
                         ],
                         initComplete: function () {
                             // Only move tfoot if it hasn't been moved already
